@@ -48,7 +48,7 @@
         <div class="card"><span class="icon">💬</span><h3>Chat</h3><p>Ask questions about everything the desktop has seen. Answers stream in.</p></div>
         <div class="card"><span class="icon">📓</span><h3>Journal &amp; blog</h3><p>Read, generate and edit the daily journal and blog post the desktop writes.</p></div>
         <div class="card"><span class="icon">📊</span><h3>Insights &amp; timeline</h3><p>See where your time went today, this week or this month.</p></div>
-        <div class="card"><span class="icon">📥</span><h3>Send notes</h3><p>Things you share into 2brn also go to the desktop's knowledge base.</p></div>
+        <div class="card"><span class="icon">📥</span><h3>Send notes</h3><p>Everything you capture (typed, photo, voice or shared) also goes to the desktop's knowledge base.</p></div>
         <div class="card"><span class="icon">⏸️</span><h3>Remote control</h3><p>Pause the desktop's screen capture and edit its writing instructions.</p></div>
       </div>
       <div class="callout"><strong>Same Wi-Fi only</strong><p>The phone talks to the desktop directly over your local network with plain HTTP. There's no relay, and it doesn't work away from home. The desktop also has to allow LAN access, which is off by default.</p></div>
@@ -106,13 +106,13 @@
         <table>
           <thead><tr><th>Action on the phone</th><th>Saved on phone?</th><th>Sent to desktop?</th></tr></thead>
           <tbody>
-            <tr><td>Share into 2brn (share sheet, or Saved → "+")</td><td><span class="tag ok">yes</span></td><td><span class="tag info">yes, if paired</span> best-effort <code>POST /ingest/note</code></td></tr>
-            <tr><td>Typed note / photo / voice on "On this phone"</td><td><span class="tag ok">yes</span></td><td><span class="tag">no</span></td></tr>
+            <tr><td>Share into 2brn (share sheet, or Saved → "+")</td><td><span class="tag ok">yes</span></td><td><span class="tag info">yes, if paired</span> best-effort <code>POST /ingest/note</code>; the confirmation says whether it arrived</td></tr>
+            <tr><td>Typed note / photo / voice on "On this phone"</td><td><span class="tag ok">yes</span></td><td><span class="tag info">yes, if paired</span> best-effort, in the background</td></tr>
             <tr><td>Desktop activities, journal, insights</td><td><span class="tag">no</span> (viewed live)</td><td>n/a</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="callout warn"><strong>Not two-way sync (yet)</strong><p>Full two-way sync (pull desktop activities to the phone, push all phone captures, dedupe) is planned as Phase 3 B and not built. Today the companion tabs read live from the desktop. See <a href="status.html">Status</a>.</p></div>
+      <div class="callout warn"><strong>Not two-way sync (yet)</strong><p>Pushes are one-way and best-effort. A capture made while the desktop is unreachable isn't retried later (tracked in #65). Full two-way sync (pull desktop activities to the phone, dedupe) is planned as Phase 3 B. Today the companion tabs read live from the desktop. See <a href="status.html">Status</a>.</p></div>
     </section>
 
     <section id="api">
