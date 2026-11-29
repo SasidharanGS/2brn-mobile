@@ -4,6 +4,11 @@ module.exports = {
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
   },
+  // npm nests expo-modules-core under expo/ (its optional react-native-worklets peer
+  // range doesn't cover the hoisted worklets 0.9), but jest-expo's preset setup requires
+  // it from its own location. Metro resolves through expo and is unaffected; this
+  // fallback path only helps Jest find it.
+  modulePaths: ['<rootDir>/node_modules/expo/node_modules'],
   transformIgnorePatterns: [
     'node_modules/(?!(?:.pnpm/)?(?:(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/.*|native-base|react-native-svg|nativewind|react-native-css-interop|react-native-markdown-display|react-native-reanimated|expo(-.*)?|@expo/.*|@testing-library))',
   ],

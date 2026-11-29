@@ -13,6 +13,22 @@ updates:
       mobile-minor-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+    ignore:
+      # Pinned by the Expo SDK; React Native's renderer needs an exact React match.
+      # Move these with an Expo SDK upgrade (`npx expo install --fix`), not one by one.
+      - dependency-name: "react-native"
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "react-test-renderer"
+      # Jest here is 29 (via jest-expo); Expo expects @types/jest 29.
+      - dependency-name: "@types/jest"
+        update-types: ["version-update:semver-major"]
+      # NativeWind 4 requires Tailwind CSS 3.
+      - dependency-name: "tailwindcss"
+        update-types: ["version-update:semver-major"]
+      # eslint-config-expo 56 (its bundled eslint-plugin-react) crashes on ESLint 10.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
 
   # GitHub Actions workflows
   - package-ecosystem: "github-actions"
