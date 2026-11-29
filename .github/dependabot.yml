@@ -3,6 +3,13 @@
 version: 2
 updates:
   # React Native / Expo (npm — root package.json)
+  #
+  # Known issue: Dependabot's lockfile update drops expo's nested copy of
+  # react-native-worklets (node_modules/expo/node_modules/react-native-worklets),
+  # so `npm ci` fails with "Missing: react-native-worklets@… from lock file".
+  # Fix: on the PR branch run
+  #   git checkout origin/main -- package-lock.json && npm install
+  # and push the regenerated lockfile (see #84).
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
@@ -57,6 +64,10 @@ updates:
       # Upgrade it on purpose (see #79).
       - dependency-name: "react-native-executorch*"
         update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      # @typescript-eslint/parser supports TypeScript ">=4.8.4 <6.1.0", so a
+      # TypeScript major outruns ESLint's type-aware linting. Upgrade it with them.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
 
   # GitHub Actions workflows
   - package-ecosystem: "github-actions"
