@@ -16,6 +16,12 @@ interface MenuItem {
 }
 
 const ITEMS: MenuItem[] = [
+  {
+    href: '/memories',
+    icon: 'phone-portrait-outline',
+    label: 'On this phone',
+    hint: 'On-device notes, search & Ask',
+  },
   { href: '/more/blog', icon: 'newspaper-outline', label: 'Blog', hint: 'Your auto-written posts' },
   {
     href: '/more/timeline',
