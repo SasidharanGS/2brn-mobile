@@ -130,7 +130,7 @@ export default function Home() {
       <View className="flex-row gap-3">
         <QuickAction href="/chat" icon="chatbubble-ellipses-outline" label="Ask your brain" />
         <QuickAction href="/insights" icon="stats-chart-outline" label="Insights" />
-        <QuickAction href="/more/saved" icon="bookmark-outline" label="Saved" />
+        <QuickAction href="/memories" icon="phone-portrait-outline" label="On this phone" />
       </View>
     </Screen>
   )
