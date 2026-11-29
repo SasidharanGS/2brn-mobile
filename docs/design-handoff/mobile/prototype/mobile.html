@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>2brn — mobile</title>
+<link rel="stylesheet" href="../design-system/styles.css" />
+<style>
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-sans, Inter, sans-serif); -webkit-font-smoothing: antialiased; }
+  .wrap { min-height: 100%; box-sizing: border-box; padding: clamp(2rem, 5vw, 5rem) clamp(1rem, 4vw, 4rem) 6rem; }
+  .head { max-width: 720px; margin: 0 auto clamp(2.5rem, 5vw, 4.5rem); }
+  .head h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 300; letter-spacing: var(--tracking-tight); margin: 0 0 var(--space-sm); }
+  .head h1 b { font-weight: 400; }
+  .head p { font-size: var(--text-base); line-height: var(--leading-loose); font-weight: 300; color: var(--muted); margin: 0; max-width: 56ch; }
+  .deck { display: flex; flex-wrap: wrap; gap: clamp(2rem, 4vw, 4rem); align-items: flex-start; justify-content: center; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: var(--space-md); }
+  .cap { text-align: center; }
+  .cap .n { font-size: var(--text-2xs); letter-spacing: var(--tracking-label); color: var(--muted); font-weight: 300; }
+  .cap .t { font-size: var(--text-lg); font-weight: 400; letter-spacing: var(--tracking-tight); margin-top: 4px; }
+  .cap .d { font-size: var(--text-2xs); letter-spacing: var(--tracking-wide); color: var(--muted); font-weight: 300; margin-top: 6px; max-width: 26ch; line-height: var(--leading-normal); }
+  #root { display: contents; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <h1>2<b>brn</b> — mobile</h1>
+      <p>the desktop app, translated for the phone. the sidebar gives way to a bottom tab bar; home lives on the wordmark; calendar drops from a top-right icon; everything else (instructions · plugins · settings · theme · debug) folds into a “more” sheet. below: three treatments of the bottom bar — tap through any of them.</p>
+    </div>
+    <div id="root"></div>
+  </div>
+
+  <template id="__bundler_thumbnail">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <rect width="100" height="100" fill="#181818"/>
+      <text x="50" y="58" font-family="Inter, Helvetica, Arial, sans-serif" font-size="22" font-weight="400" text-anchor="middle" fill="#f5f5f0">2<tspan fill="#d2705f">brn</tspan></text>
+    </svg>
+  </template>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script type="text/babel" src="ios-frame.js"></script>
+
+  <script type="text/babel">
+    const FRAMES = [
+      { nav: "labeled", route: "home", title: "labeled", desc: "icon + word. the most legible default." },
+      { nav: "icons", route: "timeline", title: "icons", desc: "glyph only + an accent tick. compact, the most app-like." },
+      { nav: "text", route: "chat", title: "text", desc: "words only — the purest ‘typography is the design’." },
+    ];
+
+    function Phone({ nav, route }) {
+      return (
+        <IOSDevice width={384} height={832}>
+          <div style={{ height: "100%", boxSizing: "border-box", padding: "46px 0 22px" }}>
+            <iframe title={nav} src={`index.html?nav=${nav}&route=${route}`}
+              style={{ width: "100%", height: "100%", border: "none", display: "block", background: "var(--bg)" }} />
+          </div>
+        </IOSDevice>
+      );
+    }
+
+    function Deck() {
+      return (
+        <div className="deck">
+          {FRAMES.map((f, i) => (
+            <div className="cell" key={f.nav}>
+              <Phone nav={f.nav} route={f.route} />
+              <div className="cap">
+                <div className="n">variation {i + 1}</div>
+                <div className="t">{f.title}</div>
+                <div className="d">{f.desc}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<Deck />);
+  </script>
+</body>
+</html>
