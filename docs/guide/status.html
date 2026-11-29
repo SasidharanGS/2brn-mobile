@@ -56,7 +56,7 @@
       </figure>
       <div class="grid two">
         <div class="card"><h3>Verified on a real phone <span class="tag ok">2026-06-13</span></h3><p>All four models (embeddings, Llama 3.2 1B, OCR, Whisper) ran on a OnePlus 15 with no crashes, and a minified, signed release APK booted clean.</p></div>
-        <div class="card"><h3>Waiting for a device check</h3><ul><li>The two-skin theme look (web render only so far, epic #28)</li><li>Sharing an image into 2brn (#67)</li><li>The Expo SDK 56 native patch bumps: camera, audio, image picker, sqlite, screens (#68)</li></ul></div>
+        <div class="card"><h3>Waiting for a device check</h3><ul><li>The two-skin theme look (web render only so far, epic #28)</li><li>Sharing an image into 2brn (#67)</li><li>The Expo SDK 56 native patch bumps: camera, audio, image picker, sqlite, screens (#68)</li><li>Retrying captures that failed to reach the desktop (#86)</li><li>The executorch 0.9.3 patch (#82)</li></ul></div>
       </div>
     </section>
 
@@ -71,6 +71,9 @@
             <tr><td>Only shared notes reached the desktop</td><td>Every capture is pushed when paired. Share shows whether it arrived.</td><td>#66</td></tr>
             <tr><td>Share sheet accepted text only</td><td><code>text/*</code> and <code>image/*</code></td><td>#67</td></tr>
             <tr><td>Dependabot PRs failing for months</td><td>Expo SDK 56 alignment plus safe bumps. Dependabot now ignores SDK-pinned packages.</td><td>#68</td></tr>
+            <tr><td>Failed desktop pushes were never retried</td><td>Captures made while paired stay queued until the desktop accepts them; retried on start-up, pairing and every return to the foreground. <code>client_id</code> keeps retries duplicate-free.</td><td>#86, desktop #175</td></tr>
+            <tr><td>Dependabot kept proposing Expo-pinned, executorch and TypeScript majors</td><td>Ignored, with the reasons in <code>dependabot.yml</code>. Its lockfiles drop Expo's nested <code>react-native-worklets</code>; the fix is noted there too.</td><td>#80, #85</td></tr>
+            <tr><td>Stale <code>HANDOFF.md</code></td><td>Removed</td><td>#81</td></tr>
           </tbody>
         </table>
       </div>
@@ -83,7 +86,7 @@
         <table>
           <thead><tr><th>Gap</th><th>Effect</th><th>Tracked</th></tr></thead>
           <tbody>
-            <tr><td>Failed desktop pushes aren't retried</td><td>A capture made while the desktop is asleep never reaches it</td><td>#65</td></tr>
+            <tr><td>executorch 0.11</td><td>Needs a version compatible with SDK 56's worklets, then a phone test</td><td>#79</td></tr>
             <tr><td>Unused client methods</td><td><code>getCaptures</code>, <code>overrideActivity</code> exist but no screen uses them</td><td>n/a</td></tr>
             <tr><td><code>source</code> isn't sent to the desktop</td><td>The desktop can't tell typed notes from shares (its ingest endpoint has no such field)</td><td>n/a</td></tr>
           </tbody>
@@ -96,7 +99,7 @@
       <h2>Docs that have drifted from the code</h2>
       <ul class="prose">
         <li><code>docs/DESIGN.md</code> §4.2 says embeddings "load eagerly". They're lazy now (<code>EmbeddingsContext.tsx</code>).</li>
-        <li>README / ROADMAP / DESIGN say "embedding blob". It's a JSON <code>TEXT</code> column.</li>
+        <li>ROADMAP / DESIGN say "embedding blob". It's a JSON <code>TEXT</code> column.</li>
         <li><code>docs/BUILD.md</code>'s ProGuard snippet shows only the rnexecutorch keep. <code>app.json</code> also keeps <code>org.pytorch.executorch.**</code> (required).</li>
         <li>README / DESIGN describe CI as typecheck + lint + test. It also enforces a coverage floor and bundles Android.</li>
         <li>README mentions an "in-app dev toggle" for mock mode. Only the <code>EXPO_PUBLIC_MOCK</code> env var exists.</li>
@@ -109,9 +112,9 @@
       <span class="layer l1">Start here</span>
       <h2>What's next</h2>
       <div class="grid">
-        <div class="card"><span class="icon">📱</span><h3>Device pass</h3><p>One dev build on the phone covers it all: the theme skins, image sharing, and the Expo native patch bumps. Then close epic #28.</p></div>
-        <div class="card"><span class="icon">🔁</span><h3>Sync outbox (#65)</h3><p>Retry captures that failed to reach the desktop, without creating duplicates.</p></div>
-        <div class="card"><span class="icon">🔗</span><h3>Phase 3 B: two-way sync</h3><p>Pull desktop activities to the phone with dedupe. Builds on the outbox.</p></div>
+        <div class="card"><span class="icon">📱</span><h3>Device pass</h3><p>One dev build on the phone covers it all: the theme skins, image sharing, capture retries, and the Expo / executorch patch bumps. Then close epic #28.</p></div>
+        <div class="card"><span class="icon">🧩</span><h3>executorch 0.11 (#79)</h3><p>Upgrade the on-device ML runtime once a version fits Expo SDK 56, then test it on the phone.</p></div>
+        <div class="card"><span class="icon">🔗</span><h3>Phase 3 B: two-way sync</h3><p>Pull desktop activities to the phone with dedupe. Builds on the outbox (#86).</p></div>
         <div class="card"><span class="icon">📝</span><h3>Reconcile docs</h3><p>Fix the drift listed above so docs, code and this guide agree.</p></div>
       </div>
       <p class="muted" style="margin-top:1rem">Deliberate non-goals: continuous screen capture in the public app, cloud or desktop AI fallback, device-capability tiering, MCP plugins on mobile, editing provider secrets on the phone, iOS (for now).</p>
