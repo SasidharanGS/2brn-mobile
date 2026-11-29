@@ -90,11 +90,11 @@
           <path class="edge-dash" d="M558 243 C 620 243, 700 210, 730 167" marker-end="url(#sv-a)"/>
           <text class="ts" x="742" y="200">adds summary + tags</text>
 
-          <rect class="n-info" x="640" y="250" width="230" height="56" rx="10"/><text class="t" x="755" y="274" text-anchor="middle">💻 Desktop (if paired)</text><text class="ts" x="755" y="292" text-anchor="middle">POST /ingest/note · best-effort</text>
+          <rect class="n-info" x="640" y="250" width="230" height="56" rx="10"/><text class="t" x="755" y="274" text-anchor="middle">💻 Desktop (if paired)</text><text class="ts" x="755" y="292" text-anchor="middle">POST /ingest/note · retried</text>
           <path class="edge-dash" d="M575 280 C 600 290, 610 290, 638 285" marker-end="url(#sv-a)"/>
           <text class="ts" x="606" y="316" text-anchor="middle">if paired</text>
         </svg>
-        <figcaption>Solid arrows always happen. Dashed arrows are optional: auto-enrich (if switched on), and the desktop push (every capture, when paired; best-effort).</figcaption>
+        <figcaption>Solid arrows always happen. Dashed arrows are optional: auto-enrich (if switched on), and the desktop push (every capture made while paired; retried until the desktop accepts it).</figcaption>
       </figure>
       <details class="deep">
         <summary>Engineering detail: <code>src/ml/useSaveMemory.ts</code></summary>
@@ -224,7 +224,7 @@
             <tr><td>Embedding model</td><td>The note is still saved but marked <em>not indexed</em>, so search can't find it.</td></tr>
             <tr><td>Auto-enrich</td><td>Nothing visible. The note just has no summary or tags.</td></tr>
             <tr><td>OCR / Whisper</td><td>The draft stays as it was. Type it yourself.</td></tr>
-            <tr><td>Desktop unreachable (when paired)</td><td>Saved on the phone anyway. The share form tells you the desktop copy didn't happen. The capture card skips it silently. Failed pushes aren't retried yet (<a href="status.html">#65</a>).</td></tr>
+            <tr><td>Desktop unreachable (when paired)</td><td>Saved on the phone anyway. The share form tells you the desktop copy didn't happen. The capture card skips it silently. Either way the capture stays queued and is retried later, without duplicates (#86).</td></tr>
             <tr><td>LLM (Ask)</td><td>The answer card says the model may still be downloading.</td></tr>
           </tbody>
         </table>
