@@ -5,6 +5,8 @@
 // vector store (ObjectBox / sqlite-vec) later if the brute-force scan gets slow.
 import * as SQLite from 'expo-sqlite'
 
+import type { PendingCapture } from '@/connection/outbox'
+
 export interface LocalMemory {
   id: number
   text: string
@@ -23,6 +25,10 @@ export interface NewMemory {
   source?: string
   sourceUrl?: string | null
   embedding?: number[] | null
+  /** Idempotency key sent with the desktop push (see src/connection/outbox.ts). */
+  clientId?: string | null
+  /** Queue this capture for the desktop until a push is confirmed (set when paired). */
+  syncPending?: boolean
 }
 
 // Raw row shape as stored in SQLite (embedding is a JSON string column).
@@ -66,6 +72,11 @@ function getDb(): Promise<SQLite.SQLiteDatabase> {
       const have = new Set(cols.map((c) => c.name))
       if (!have.has('summary')) await db.execAsync('ALTER TABLE memories ADD COLUMN summary TEXT')
       if (!have.has('tags')) await db.execAsync('ALTER TABLE memories ADD COLUMN tags TEXT')
+      // Sync outbox (#65). Existing rows get client_id NULL / sync_pending 0, so captures
+      // from before the outbox are never re-sent (they have no idempotency key).
+      if (!have.has('client_id')) await db.execAsync('ALTER TABLE memories ADD COLUMN client_id TEXT')
+      if (!have.has('sync_pending'))
+        await db.execAsync('ALTER TABLE memories ADD COLUMN sync_pending INTEGER NOT NULL DEFAULT 0')
       return db
     })()
   }
@@ -90,8 +101,8 @@ function rowToMemory(r: MemoryRow): LocalMemory {
 export async function insertMemory(m: NewMemory): Promise<number> {
   const db = await getDb()
   const res = await db.runAsync(
-    `INSERT INTO memories (text, title, source, source_url, created_at, embedding)
-     VALUES (?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO memories (text, title, source, source_url, created_at, embedding, client_id, sync_pending)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       m.text,
       m.title ?? null,
@@ -99,9 +110,39 @@ export async function insertMemory(m: NewMemory): Promise<number> {
       m.sourceUrl ?? null,
       new Date().toISOString(),
       m.embedding ? JSON.stringify(m.embedding) : null,
+      m.clientId ?? null,
+      m.syncPending ? 1 : 0,
     ],
   )
   return res.lastInsertRowId
+}
+
+/** Captures still waiting for a confirmed desktop push, oldest first (#65). */
+export async function getPendingSync(limit = 50): Promise<PendingCapture[]> {
+  const db = await getDb()
+  const rows = await db.getAllAsync<{
+    id: number
+    text: string
+    title: string | null
+    source_url: string | null
+    client_id: string | null
+  }>(
+    'SELECT id, text, title, source_url, client_id FROM memories WHERE sync_pending = 1 ORDER BY id ASC LIMIT ?',
+    [limit],
+  )
+  return rows.map((r) => ({
+    id: r.id,
+    text: r.text,
+    title: r.title,
+    sourceUrl: r.source_url,
+    clientId: r.client_id,
+  }))
+}
+
+/** The desktop has this capture: take it out of the outbox. */
+export async function markSynced(id: number): Promise<void> {
+  const db = await getDb()
+  await db.runAsync('UPDATE memories SET sync_pending = 0 WHERE id = ?', [id])
 }
 
 /** All memories, newest first. */

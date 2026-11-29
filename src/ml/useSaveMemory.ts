@@ -9,14 +9,14 @@ import { useQueryClient } from '@tanstack/react-query'
 
 import { queryKeys } from '@/api/queryKeys'
 import { useConnection } from '@/connection/ConnectionContext'
-import { syncCapture } from '@/connection/ingest'
-import { insertMemory, type NewMemory } from '@/db/local'
+import { newClientId, syncCapture } from '@/connection/ingest'
+import { insertMemory, markSynced, type NewMemory } from '@/db/local'
 
 import { useEmbeddings } from './EmbeddingsContext'
 import { useAutoEnrich } from './useAutoEnrich'
 
-/** Everything insertMemory needs except the embedding, which this hook computes. */
-export type SaveMemoryInput = Omit<NewMemory, 'embedding'>
+/** Everything insertMemory needs except what this hook fills in (embedding, sync fields). */
+export type SaveMemoryInput = Omit<NewMemory, 'embedding' | 'clientId' | 'syncPending'>
 
 export interface SaveMemoryOptions {
   /**
@@ -71,7 +71,11 @@ export function useSaveMemory(): (
       } catch {
         embedding = null
       }
-      const id = await insertMemory({ ...input, text, embedding })
+      // While paired, the capture is queued for the desktop until a push is confirmed, so
+      // one that fails now (desktop asleep / off the network) is retried later by
+      // useOutboxSync. The clientId makes those retries duplicate-free on the desktop.
+      const clientId = newClientId()
+      const id = await insertMemory({ ...input, text, embedding, clientId, syncPending: client !== null })
       void enrichInBackground(id, text).then((did) => {
         if (did) onEnriched?.()
       })
@@ -79,10 +83,13 @@ export function useSaveMemory(): (
       // unreachable must never fail or undo the capture: syncCapture never rejects.
       const synced = syncCapture(
         client,
-        { ...input, text },
+        { ...input, text, clientId },
         {
           timeoutMs: SYNC_WAIT_MS,
-          onSynced: () => void qc.invalidateQueries({ queryKey: queryKeys.sharedNotes }),
+          onSynced: () => {
+            void markSynced(id).catch(() => undefined) // stays queued; a later retry is harmless
+            void qc.invalidateQueries({ queryKey: queryKeys.sharedNotes })
+          },
         },
       )
       return { id, synced: options?.awaitSync ? await synced : null }
