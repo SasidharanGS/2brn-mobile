@@ -5,8 +5,7 @@
 > researched **strategy** for how far the phone can realistically go toward doing what the
 > desktop does — and the best architecture to get there.
 >
-> Companion docs: [`HANDOFF.md`](../HANDOFF.md) (status/branches), [`DESIGN.md`](./DESIGN.md),
-> [`ROADMAP.md`](./ROADMAP.md), [`BUILD.md`](./BUILD.md), [`PAIRING.md`](./PAIRING.md), and the
+> Companion docs: [`DESIGN.md`](./DESIGN.md), [`ROADMAP.md`](./ROADMAP.md), [`BUILD.md`](./BUILD.md), [`PAIRING.md`](./PAIRING.md), and the
 > bridge contract in `2brn_desktop/docs/mobile-bridge.md`.
 >
 > _Last updated: 2026-06-11._

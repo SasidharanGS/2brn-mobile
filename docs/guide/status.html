@@ -96,9 +96,9 @@
       <h2>Docs that have drifted from the code</h2>
       <ul class="prose">
         <li><code>docs/DESIGN.md</code> §4.2 says embeddings "load eagerly". They're lazy now (<code>EmbeddingsContext.tsx</code>).</li>
-        <li>README / ROADMAP / DESIGN / HANDOFF say "embedding blob". It's a JSON <code>TEXT</code> column.</li>
+        <li>README / ROADMAP / DESIGN say "embedding blob". It's a JSON <code>TEXT</code> column.</li>
         <li><code>docs/BUILD.md</code>'s ProGuard snippet shows only the rnexecutorch keep. <code>app.json</code> also keeps <code>org.pytorch.executorch.**</code> (required).</li>
-        <li>README / HANDOFF / DESIGN describe CI as typecheck + lint + test. It also enforces a coverage floor and bundles Android.</li>
+        <li>README / DESIGN describe CI as typecheck + lint + test. It also enforces a coverage floor and bundles Android.</li>
         <li>README mentions an "in-app dev toggle" for mock mode. Only the <code>EXPO_PUBLIC_MOCK</code> env var exists.</li>
         <li><code>docs/DECISIONS.md</code> has several superseded entries (no remote, no manual theme toggle, QR panel deferred, "30 logic tests").</li>
         <li><code>docs/PARITY.md</code> claims the timeline supports activity override. The screen is read-only.</li>
