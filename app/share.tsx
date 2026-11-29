@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation } from '@tanstack/react-query'
 import { useRouter } from 'expo-router'
 import { useShareIntentContext } from 'expo-share-intent'
 import { useEffect, useState } from 'react'
@@ -15,7 +15,6 @@ import {
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { queryKeys } from '@/api/queryKeys'
 import { Button, Card } from '@/components/ui'
 import { useConnection } from '@/connection/ConnectionContext'
 import { useOcr } from '@/ml/OcrContext'
@@ -26,7 +25,6 @@ import { SUCCESS } from '@/theme/colors'
 export default function ShareScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
-  const qc = useQueryClient()
   const { skin, tokens } = useTheme()
   const { state } = useConnection()
   const { extractText, downloadProgress } = useOcr()
@@ -39,6 +37,7 @@ export default function ShareScreen() {
   const [ocrBusy, setOcrBusy] = useState(false)
   const [ocrFailed, setOcrFailed] = useState(false)
   const [done, setDone] = useState(false)
+  const [syncedToDesktop, setSyncedToDesktop] = useState(false)
   const [seededFor, setSeededFor] = useState<string | null>(null)
 
   // A shared image (e.g. a screenshot) arrives as a file with an image/* mime type.
@@ -90,24 +89,23 @@ export default function ShareScreen() {
       const trimmed = text.trim()
       const titleVal = title.trim() || undefined
       const urlVal = url.trim() || undefined
-      // 1) Save on-device first — works offline and without a paired desktop.
-      await saveMemory({
-        text: trimmed,
-        title: titleVal ?? null,
-        sourceUrl: urlVal ?? null,
-        source: image ? 'mobile-image' : hasShareIntent ? 'mobile-share' : 'mobile',
-      })
-      // 2) Best-effort sync to the desktop when paired (companion behavior).
-      if (client) {
-        try {
-          await client.ingestNote({ text: trimmed, title: titleVal, source_url: urlVal })
-        } catch {
-          // Desktop offline / unreachable — the local copy is already saved.
-        }
-      }
+      // Save on-device first (works offline / unpaired); when paired, useSaveMemory also
+      // pushes it to the desktop (and refreshes the Saved list on success). Wait for the
+      // push (capped at a few seconds) so the confirmation can say whether it reached it.
+      const { synced } = await saveMemory(
+        {
+          text: trimmed,
+          title: titleVal ?? null,
+          sourceUrl: urlVal ?? null,
+          source: image ? 'mobile-image' : hasShareIntent ? 'mobile-share' : 'mobile',
+        },
+        undefined,
+        { awaitSync: true },
+      )
+      return synced
     },
-    onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: queryKeys.sharedNotes })
+    onSuccess: (synced) => {
+      setSyncedToDesktop(synced === true)
       resetShareIntent()
       setDone(true)
     },
@@ -149,9 +147,11 @@ export default function ShareScreen() {
               Saved to your phone
             </Text>
             <Text className="mt-1 text-center text-sm text-muted">
-              {client
-                ? "It's saved on-device and synced to your desktop."
-                : "It's saved on-device and searchable offline."}
+              {!client
+                ? "It's saved on-device and searchable offline."
+                : syncedToDesktop
+                  ? "It's saved on-device and synced to your desktop."
+                  : "It's saved on-device. Your desktop couldn't be reached right now, so it wasn't synced."}
             </Text>
             <View className="mt-6 w-full gap-3">
               <Button label="Done" onPress={close} />
