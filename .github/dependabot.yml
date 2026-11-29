@@ -29,6 +29,34 @@ updates:
       # eslint-config-expo 56 (its bundled eslint-plugin-react) crashes on ESLint 10.
       - dependency-name: "eslint"
         update-types: ["version-update:semver-major"]
+      # A major on any Expo package is an Expo SDK upgrade: move them all together with
+      # `npx expo install expo@^<sdk> --fix`, never one at a time (see #70–72).
+      - dependency-name: "expo"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "expo-*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@expo/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "jest-expo"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "eslint-config-expo"
+        update-types: ["version-update:semver-major"]
+      # Native modules whose version the Expo SDK pins (expo/bundledNativeModules.json).
+      # Patches stay inside the SDK's ~range; minors and majors wait for the next SDK.
+      - dependency-name: "react-native-screens"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "react-native-safe-area-context"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "react-native-gesture-handler"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "@react-native-async-storage/async-storage"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "react-native-web"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      # On-device ML runtime: in 0.x a minor can break, and it needs a phone test.
+      # Upgrade it on purpose (see #79).
+      - dependency-name: "react-native-executorch*"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
 
   # GitHub Actions workflows
   - package-ecosystem: "github-actions"
