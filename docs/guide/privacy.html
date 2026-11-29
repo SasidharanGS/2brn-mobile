@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Privacy &amp; permissions · 2brn mobile</title>
+  <meta name="description" content="What stays on the phone, what touches the network, and why.">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="index.html"><span class="mark">2b</span>2brn mobile <small>how it works</small></a>
+      <nav class="site-nav" aria-label="Guide">
+        <a href="index.html">Overview</a>
+        <a href="capture.html">Capture</a>
+        <a href="search.html">Search &amp; Ask</a>
+        <a href="screens.html">Screens</a>
+        <a href="desktop.html">Desktop link</a>
+        <a href="privacy.html" aria-current="page">Privacy</a>
+        <a href="developers.html">Developers</a>
+        <a href="status.html">Status</a>
+      </nav>
+      <button class="theme-toggle" type="button">Theme: auto</button>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="eyebrow">Privacy</div>
+      <h1>Privacy &amp; permissions</h1>
+      <p class="lead">The short version: your notes and every AI step stay on the phone. The network is used for two things only: a one-time model download, and talking to your own desktop if you pair it.</p>
+    </section>
+
+    <section>
+      <span class="layer l1">Start here</span>
+      <h2>What leaves the phone</h2>
+      <figure class="diagram">
+        <svg viewBox="0 0 900 330" role="img" aria-labelledby="pv-t pv-d">
+          <title id="pv-t">Data boundaries</title>
+          <desc id="pv-d">Inside the phone: notes database, embeddings, LLM, OCR, Whisper and search, none of which leave. Outbound: a one-time model download from the model host, and when paired, LAN requests to your own desktop. There is no cloud AI.</desc>
+          <defs><marker id="pv-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+          <rect class="n-ok" x="15" y="20" width="430" height="290" rx="16"/>
+          <text class="tz" x="35" y="46">stays on the phone</text>
+          <rect class="n" x="40" y="66" width="180" height="48" rx="8"/><text class="t" x="130" y="95" text-anchor="middle">🗄️ Your notes (SQLite)</text>
+          <rect class="n" x="240" y="66" width="180" height="48" rx="8"/><text class="t" x="330" y="95" text-anchor="middle">🧭 Embeddings</text>
+          <rect class="n" x="40" y="128" width="180" height="48" rx="8"/><text class="t" x="130" y="157" text-anchor="middle">🦙 LLM answers</text>
+          <rect class="n" x="240" y="128" width="180" height="48" rx="8"/><text class="t" x="330" y="157" text-anchor="middle">🔎 Search</text>
+          <rect class="n" x="40" y="190" width="180" height="48" rx="8"/><text class="t" x="130" y="219" text-anchor="middle">🖼️ OCR</text>
+          <rect class="n" x="240" y="190" width="180" height="48" rx="8"/><text class="t" x="330" y="219" text-anchor="middle">🎙️ Voice → text</text>
+          <rect class="n" x="40" y="252" width="380" height="40" rx="8"/><text class="t" x="230" y="277" text-anchor="middle">🔑 Desktop token (SecureStore)</text>
+
+          <rect class="n-soft" x="560" y="30" width="320" height="80" rx="12"/><text class="t" x="720" y="60" text-anchor="middle">⬇️ Model files (one-time)</text><text class="ts" x="720" y="80" text-anchor="middle">downloaded on first use by executorch,</text><text class="ts" x="720" y="96" text-anchor="middle">then cached. No notes are sent.</text>
+          <path class="edge" d="M558 70 L447 90" marker-end="url(#pv-a)"/>
+          <rect class="n-info" x="560" y="140" width="320" height="80" rx="12"/><text class="t" x="720" y="170" text-anchor="middle">💻 Your desktop (only if paired)</text><text class="ts" x="720" y="190" text-anchor="middle">plain HTTP on your home network:</text><text class="ts" x="720" y="206" text-anchor="middle">shared notes + companion-tab requests</text>
+          <path class="edge-dash" d="M447 180 L558 180" marker-end="url(#pv-a)" marker-start="url(#pv-a)"/>
+          <rect class="n-warn" x="560" y="250" width="320" height="56" rx="12"/><text class="t" x="720" y="275" text-anchor="middle">☁️ Cloud AI</text><text class="ts" x="720" y="293" text-anchor="middle">none: no cloud or desktop fallback</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section>
+      <span class="layer l2">How it works</span>
+      <h2>Permissions</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Permission</th><th>Why</th><th>When it's asked</th></tr></thead>
+          <tbody>
+            <tr><td><code>CAMERA</code></td><td>Scanning the desktop's pairing QR code</td><td>When you tap "Scan QR"</td></tr>
+            <tr><td><code>RECORD_AUDIO</code></td><td>Voice capture</td><td>The first time you tap the mic</td></tr>
+            <tr><td><code>SYSTEM_ALERT_WINDOW</code></td><td>Not needed</td><td>Explicitly <strong>blocked</strong> in <code>app.json</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">Photos come in through <code>expo-image-picker</code>. <code>app.json</code> declares no storage permission itself. Expo config plugins can add permissions at prebuild, so check the generated <code>AndroidManifest.xml</code> for the final list.</p>
+    </section>
+
+    <section>
+      <span class="layer l2">How it works</span>
+      <h2>Deliberate choices</h2>
+      <div class="grid two">
+        <div class="card"><h3>No continuous screen capture</h3><p>Recording everything on screen would break Google Play's sensitive-data and accessibility-service policies, and drain the battery. The phone only captures what you choose to save.</p></div>
+        <div class="card"><h3>No cloud fallback</h3><p>If an on-device model fails, 2brn degrades (unindexed note, no answer) rather than quietly sending your data elsewhere.</p></div>
+        <div class="card"><h3>Secrets stay on the desktop</h3><p>AI provider settings are shown read-only on the phone. Keys are managed on the desktop and never sent to the phone.</p></div>
+        <div class="card"><h3>Safe links</h3><p><code>src/utils/url.ts</code> only opens absolute <code>http(s)</code> links, so a shared note can't trigger other URL schemes.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <span class="layer l3">Engineering</span>
+      <h2>Notes for reviewers</h2>
+      <ul class="prose">
+        <li>LAN traffic to the desktop is plain HTTP by design (home network). Off-LAN access (TLS + pinning, relay or Tailscale) is deferred.</li>
+        <li>Cleartext HTTP is described as allowed in <code>docs/BUILD.md</code>. No explicit setting was found in <code>app.json</code>, so it relies on build defaults. Worth confirming on a release build.</li>
+        <li>The pairing token field uses <code>secureTextEntry</code> when typed manually.</li>
+      </ul>
+    </section>
+    <nav class="pager" aria-label="Pages"><a class="prev" href="desktop.html"><span>← Previous</span>Pairing with the desktop</a><a class="next" href="developers.html"><span>Next →</span>Developer guide</a></nav>
+  </main>
+  <footer class="site-footer">2brn mobile guide · written against <code>main</code> on 2026-11-29 · sources: the code under <code>app/</code> and <code>src/</code>, plus <code>docs/</code>. If the code and this guide disagree, the code wins. Please update the page.</footer>
+</body>
+</html>
