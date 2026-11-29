@@ -61,7 +61,7 @@
       <figure class="diagram">
         <svg viewBox="0 0 900 345" role="img" aria-labelledby="sv-t sv-d">
           <title id="sv-t">The save pipeline</title>
-          <desc id="sv-d">Typed text, voice transcript and OCR text fill a draft. Pressing Add to memory, or saving from the share form, calls useSaveMemory, which embeds the text, inserts a row into SQLite, then optionally runs auto-enrich in the background. Shared notes are also sent to the desktop if paired.</desc>
+          <desc id="sv-d">Typed text, voice transcript and OCR text fill a draft. Pressing Add to memory, or saving from the share form, calls useSaveMemory, which embeds the text, inserts a row into SQLite, optionally runs auto-enrich in the background, and when paired pushes the capture to the desktop.</desc>
           <defs>
             <marker id="sv-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
           </defs>
@@ -91,10 +91,10 @@
           <text class="ts" x="742" y="200">adds summary + tags</text>
 
           <rect class="n-info" x="640" y="250" width="230" height="56" rx="10"/><text class="t" x="755" y="274" text-anchor="middle">💻 Desktop (if paired)</text><text class="ts" x="755" y="292" text-anchor="middle">POST /ingest/note · best-effort</text>
-          <path class="edge-dash" d="M155 288 C 300 335, 560 335, 638 288" marker-end="url(#sv-a)"/>
-          <text class="ts" x="482" y="334" text-anchor="middle">share form only</text>
+          <path class="edge-dash" d="M575 280 C 600 290, 610 290, 638 285" marker-end="url(#sv-a)"/>
+          <text class="ts" x="606" y="316" text-anchor="middle">if paired</text>
         </svg>
-        <figcaption>Solid arrows always happen. Dashed arrows are optional: auto-enrich (if switched on), and desktop sync (shared notes only, when paired).</figcaption>
+        <figcaption>Solid arrows always happen. Dashed arrows are optional: auto-enrich (if switched on), and the desktop push (every capture, when paired; best-effort).</figcaption>
       </figure>
       <details class="deep">
         <summary>Engineering detail: <code>src/ml/useSaveMemory.ts</code></summary>
@@ -104,6 +104,7 @@
             <li><code>embed(text)</code> runs first. If it throws, the memory is still saved with <code>embedding = null</code>. It's kept but can't be found by search (shown as "not indexed").</li>
             <li><code>insertMemory</code> writes the row (<code>src/db/local.ts</code>).</li>
             <li>Auto-enrich runs fire-and-forget afterwards. See <a href="search.html#enrich">auto-enrich</a>.</li>
+            <li>When paired, <code>syncCapture()</code> (<code>src/connection/ingest.ts</code>) pushes the capture to the desktop (<code>POST /ingest/note</code>). It never rejects, so a sleeping desktop can't fail or undo a save. The capture card pushes in the background. The share form waits up to 5 s so it can say honestly whether the note reached the desktop. The hook returns <code>{ id, synced }</code>.</li>
             <li>The <code>source</code> column records where it came from: <code>mobile</code>, <code>mobile-share</code> or <code>mobile-image</code>.</li>
           </ul>
         </div>
@@ -169,9 +170,9 @@
       <ol class="prose">
         <li>The app is wrapped in a <code>ShareIntentProvider</code> (expo-share-intent). When something is shared in, <code>ShareIntentGate</code> in <code>app/_layout.tsx</code> opens <code>/share</code> as a modal.</li>
         <li>The form fills itself in: text (or the shared URL if there's no text), source URL, and title from the page metadata.</li>
-        <li>On save it <strong>always saves on the phone first</strong>. If paired, it then also sends the note to the desktop (<code>POST /ingest/note</code>). Errors there are ignored on purpose, so a desktop that's switched off never blocks a save.</li>
+        <li>On save it <strong>always saves on the phone first</strong>. If paired, the shared save path also sends it to the desktop and waits up to 5 seconds. The confirmation then says either "synced to your desktop" or "your desktop couldn't be reached right now".</li>
       </ol>
-      <div class="callout warn"><strong>Known gap: sharing images</strong><p><code>share.tsx</code> has code to OCR a shared image, but <code>app.json</code> registers only <code>text/*</code> with the share sheet. Sharing an image into 2brn probably isn't offered by Android. This hasn't been verified on a device. The "From image" button on the capture card works independently. Listed on <a href="status.html">Status</a>.</p></div>
+      <div class="callout ok"><strong>Images can be shared in</strong><p><code>app.json</code> registers <code>text/*</code> and <code>image/*</code> with the share sheet, so you can share a photo or screenshot into 2brn. Its text is read out with OCR. The generated manifest is verified, but the end-to-end share on the phone still needs a device check.</p></div>
     </section>
 
     <section id="models">
@@ -223,7 +224,7 @@
             <tr><td>Embedding model</td><td>The note is still saved but marked <em>not indexed</em>, so search can't find it.</td></tr>
             <tr><td>Auto-enrich</td><td>Nothing visible. The note just has no summary or tags.</td></tr>
             <tr><td>OCR / Whisper</td><td>The draft stays as it was. Type it yourself.</td></tr>
-            <tr><td>Desktop unreachable (share)</td><td>Saved on the phone anyway. The desktop copy is skipped silently.</td></tr>
+            <tr><td>Desktop unreachable (when paired)</td><td>Saved on the phone anyway. The share form tells you the desktop copy didn't happen. The capture card skips it silently. Failed pushes aren't retried yet (<a href="status.html">#65</a>).</td></tr>
             <tr><td>LLM (Ask)</td><td>The answer card says the model may still be downloading.</td></tr>
           </tbody>
         </table>
