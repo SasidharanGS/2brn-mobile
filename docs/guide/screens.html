@@ -62,7 +62,7 @@
         </svg>
         <figcaption>Logic in <code>app/(tabs)/_layout.tsx</code> (the gate) and <code>src/connection/ConnectionContext.tsx</code> (state: <code>loading</code> / <code>unpaired</code> / <code>paired</code>).</figcaption>
       </figure>
-      <div class="callout warn"><strong>Known gap</strong><p>Once paired, no screen links back to <code>/memories</code>, so your on-device notes, search and Ask 2brn can't be reached until you disconnect. Notes shared via <code>/share</code> are still saved on the phone. See <a href="status.html">Status</a>.</p></div>
+      <div class="callout"><strong>Getting to your phone notes while paired</strong><p>Open <strong>More → On this phone</strong>, or the <strong>On this phone</strong> quick action on Home. You get the same on-device home (capture, search, Ask 2brn) with a back button. Since you're already connected, the header shows a muted "Connected" label instead of the Connect button.</p></div>
     </section>
 
     <section id="map">
@@ -92,8 +92,9 @@
           <rect class="n" x="645" y="140" width="110" height="44" rx="8"/><text class="t" x="700" y="167" text-anchor="middle">Instructions</text>
           <rect class="n" x="765" y="140" width="105" height="44" rx="8"/><text class="t" x="817" y="167" text-anchor="middle">Settings</text>
           <path class="edge" d="M352 120 L352 138"/><path class="edge" d="M467 120 L467 138"/><path class="edge" d="M582 120 L582 138"/><path class="edge" d="M700 120 L700 138"/><path class="edge" d="M817 120 L817 138"/>
-          <text class="ts" x="585" y="230" text-anchor="middle">Everything in this box reads from or writes to the desktop's API.</text>
-          <text class="ts" x="585" y="250" text-anchor="middle">"Saved" lists notes stored on the desktop, not the phone's own list.</text>
+          <text class="ts" x="585" y="222" text-anchor="middle">Everything in this box reads from or writes to the desktop's API, except</text>
+          <text class="ts" x="585" y="240" text-anchor="middle">More → "On this phone" (and Home's quick action), which opens the on-device home.</text>
+          <text class="ts" x="585" y="262" text-anchor="middle">"Saved" lists notes stored on the desktop, not the phone's own list.</text>
         </svg>
       </figure>
     </section>
@@ -105,14 +106,14 @@
         <table>
           <thead><tr><th>Screen</th><th>File</th><th>What it does</th><th>Data</th></tr></thead>
           <tbody>
-            <tr><td>On this phone</td><td><code>app/memories.tsx</code></td><td>Capture card, auto-enrich switch, search, Ask 2brn, memory list with delete, "Connect" button</td><td><span class="tag ok">phone</span></td></tr>
+            <tr><td>On this phone</td><td><code>app/memories.tsx</code></td><td>Capture card, auto-enrich switch, search, Ask 2brn, memory list with delete; "Connect" button (a muted "Connected" label when paired)</td><td><span class="tag ok">phone</span></td></tr>
             <tr><td>Share</td><td><code>app/share.tsx</code></td><td>"Save to 2brn" form: title, note, URL, image preview + OCR</td><td><span class="tag ok">phone</span> <span class="tag info">+ desktop if paired</span></td></tr>
             <tr><td>Pair</td><td><code>app/pair.tsx</code></td><td>Scan QR or type URL + token; "Skip — use 2brn on this phone"</td><td><span class="tag info">desktop</span></td></tr>
-            <tr><td>Home</td><td><code>app/(tabs)/index.tsx</code></td><td>Desktop status, captures today, today's category mix, quick actions</td><td><span class="tag info">desktop</span></td></tr>
+            <tr><td>Home</td><td><code>app/(tabs)/index.tsx</code></td><td>Desktop status, captures today, today's category mix, quick actions (Ask your brain, Insights, On this phone)</td><td><span class="tag info">desktop</span></td></tr>
             <tr><td>Chat</td><td><code>app/(tabs)/chat.tsx</code></td><td>Streaming chat with the desktop's AI, "today only" and category filters, stop button</td><td><span class="tag info">desktop</span></td></tr>
             <tr><td>Journal</td><td><code>app/(tabs)/journal.tsx</code></td><td>Read, generate or edit the desktop's journal for a date</td><td><span class="tag info">desktop</span></td></tr>
             <tr><td>Insights</td><td><code>app/(tabs)/insights.tsx</code></td><td>Day / week / month time, focus and category breakdown</td><td><span class="tag info">desktop</span></td></tr>
-            <tr><td>More</td><td><code>app/(tabs)/more.tsx</code></td><td>"Connected to" card plus the menu below</td><td><span class="tag info">desktop</span></td></tr>
+            <tr><td>More</td><td><code>app/(tabs)/more.tsx</code></td><td>"Connected to" card plus the menu: On this phone, Blog, Timeline, Saved, Instructions, Settings</td><td><span class="tag info">desktop</span></td></tr>
             <tr><td>Blog</td><td><code>app/more/blog.tsx</code></td><td>Read, generate or edit the desktop's blog post for a date</td><td><span class="tag info">desktop</span></td></tr>
             <tr><td>Timeline</td><td><code>app/more/timeline.tsx</code></td><td>The desktop's activities for a date (read-only)</td><td><span class="tag info">desktop</span></td></tr>
             <tr><td>Saved</td><td><code>app/more/saved.tsx</code></td><td>Notes the phone has shared to the desktop; delete; "+" opens Share</td><td><span class="tag info">desktop</span></td></tr>
