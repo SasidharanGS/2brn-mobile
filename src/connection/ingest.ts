@@ -7,6 +7,8 @@ export interface IngestSource {
   text: string
   title?: string | null
   sourceUrl?: string | null
+  /** Per-capture idempotency key, so a retried push never duplicates on the desktop. */
+  clientId?: string | null
 }
 
 /**
@@ -22,7 +24,22 @@ export function toIngestRequest(src: IngestSource): NoteIngestRequest | null {
     text,
     ...(title ? { title } : {}),
     ...(sourceUrl ? { source_url: sourceUrl } : {}),
+    ...(src.clientId ? { client_id: src.clientId } : {}),
   }
+}
+
+/**
+ * A fresh idempotency key for a capture. Uses the platform's `crypto.randomUUID` when
+ * available; otherwise builds a v4-shaped id from `Math.random`. It only has to be
+ * unique among this user's captures, not unguessable.
+ */
+export function newClientId(): string {
+  const crypto = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto
+  if (typeof crypto?.randomUUID === 'function') return crypto.randomUUID()
+  const hex = (n: number) =>
+    Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('')
+  const variant = (8 + Math.floor(Math.random() * 4)).toString(16) // RFC 4122: 8, 9, a or b
+  return `${hex(8)}-${hex(4)}-4${hex(3)}-${variant}${hex(3)}-${hex(12)}`
 }
 
 /** The slice of the API client that syncing needs (lets tests pass a fake). */
