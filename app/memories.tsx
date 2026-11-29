@@ -18,6 +18,7 @@ import { CaptureCard } from '@/components/memories/CaptureCard'
 import { MemoryCard } from '@/components/memories/MemoryCard'
 import { SearchBar } from '@/components/memories/SearchBar'
 import { Button } from '@/components/ui'
+import { useConnection } from '@/connection/ConnectionContext'
 import { deleteMemory, getAllMemories, type LocalMemory } from '@/db/local'
 import { useEmbeddings } from '@/ml/EmbeddingsContext'
 import { ANSWER_CONTEXT_SIZE } from '@/ml/llm'
@@ -30,6 +31,7 @@ export default function MemoriesScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const { tokens } = useTheme()
+  const paired = useConnection().state.status === 'paired'
   const { embed, isReady, downloadProgress } = useEmbeddings()
   const { answer, isGenerating, downloadProgress: llmDownloadProgress } = useLlm()
 
@@ -128,14 +130,25 @@ export default function MemoriesScreen() {
           ) : null}
           <Text className="text-xl font-bold text-fg">On this phone</Text>
         </View>
-        <Pressable
-          accessibilityLabel="Connect a desktop"
-          onPress={() => router.push('/pair')}
-          className="flex-row items-center rounded-full px-3 py-1.5"
-        >
-          <Ionicons name="desktop-outline" size={15} color={tokens.colors.accent} />
-          <Text className="ml-1.5 text-sm font-medium text-primary">Connect</Text>
-        </Pressable>
+        {paired ? (
+          // Reached from the companion tabs: already connected, so don't offer to pair again.
+          <View
+            accessibilityLabel="Connected to a desktop"
+            className="flex-row items-center px-3 py-1.5"
+          >
+            <Ionicons name="desktop-outline" size={15} color={tokens.colors.muted} />
+            <Text className="ml-1.5 text-sm text-muted">Connected</Text>
+          </View>
+        ) : (
+          <Pressable
+            accessibilityLabel="Connect a desktop"
+            onPress={() => router.push('/pair')}
+            className="flex-row items-center rounded-full px-3 py-1.5"
+          >
+            <Ionicons name="desktop-outline" size={15} color={tokens.colors.accent} />
+            <Text className="ml-1.5 text-sm font-medium text-primary">Connect</Text>
+          </Pressable>
+        )}
       </View>
 
       <ScrollView
