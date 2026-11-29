@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, jest } from '@jest/globals'
 
-import { syncCapture, toIngestRequest, type IngestClient } from '../ingest'
+import { newClientId, syncCapture, toIngestRequest, type IngestClient } from '../ingest'
 
 describe('toIngestRequest', () => {
   it('maps text, title and source URL to the desktop ingest body', () => {
@@ -18,6 +18,36 @@ describe('toIngestRequest', () => {
 
   it('returns null for blank text so nothing is sent', () => {
     expect(toIngestRequest({ text: '   ' })).toBeNull()
+  })
+
+  it('sends the client id as the idempotency key when present', () => {
+    expect(toIngestRequest({ text: 'note', clientId: 'abc-123' })).toEqual({
+      text: 'note',
+      client_id: 'abc-123',
+    })
+    expect(toIngestRequest({ text: 'note', clientId: null })).toEqual({ text: 'note' })
+  })
+})
+
+describe('newClientId', () => {
+  const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+
+  it('returns distinct UUID-v4-shaped ids', () => {
+    const ids = new Set(Array.from({ length: 500 }, () => newClientId()))
+    expect(ids.size).toBe(500)
+    for (const id of ids) expect(id).toMatch(UUID_V4)
+  })
+
+  it('falls back to Math.random when crypto.randomUUID is unavailable', () => {
+    const g = globalThis as { crypto?: unknown }
+    const saved = Object.getOwnPropertyDescriptor(g, 'crypto')
+    Object.defineProperty(g, 'crypto', { value: undefined, configurable: true })
+    try {
+      expect(newClientId()).toMatch(UUID_V4)
+    } finally {
+      if (saved) Object.defineProperty(g, 'crypto', saved)
+      else delete g.crypto
+    }
   })
 })
 

@@ -177,6 +177,8 @@ export interface NoteIngestRequest {
   title?: string
   source_url?: string
   tags?: string
+  /** Idempotency key: the desktop returns the existing note for a repeat (2brn#174). */
+  client_id?: string
 }
 
 export interface NoteIngestResponse {

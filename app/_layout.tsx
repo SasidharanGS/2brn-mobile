@@ -12,6 +12,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import { queryClient } from '@/api/queryClient'
 import { ConnectionProvider } from '@/connection/ConnectionContext'
+import { OutboxSync } from '@/connection/useOutboxSync'
 import { EmbeddingsProvider } from '@/ml/EmbeddingsContext'
 import { LlmProvider } from '@/ml/LlmContext'
 import { OcrProvider } from '@/ml/OcrContext'
@@ -63,6 +64,7 @@ export default function RootLayout() {
         <ThemeProvider>
           <QueryClientProvider client={queryClient}>
             <ConnectionProvider>
+              <OutboxSync />
               <EmbeddingsProvider>
                 <OcrProvider>
                   <SttProvider>
