@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pairing with the desktop · 2brn mobile</title>
+  <meta name="description" content="How QR pairing, device tokens and the companion tabs work.">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="index.html"><span class="mark">2b</span>2brn mobile <small>how it works</small></a>
+      <nav class="site-nav" aria-label="Guide">
+        <a href="index.html">Overview</a>
+        <a href="capture.html">Capture</a>
+        <a href="search.html">Search &amp; Ask</a>
+        <a href="screens.html">Screens</a>
+        <a href="desktop.html" aria-current="page">Desktop link</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="developers.html">Developers</a>
+        <a href="status.html">Status</a>
+      </nav>
+      <button class="theme-toggle" type="button">Theme: auto</button>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="eyebrow">Companion mode</div>
+      <h1>Pairing with the desktop</h1>
+      <p class="lead">The 2brn desktop app watches your screen and builds a record of your day. Pair your phone with it and the phone becomes a window into that record: chat with it, read your journal, see insights. It also gets a way to send notes to it.</p>
+      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ol>
+        <li><a href="#what">What pairing gives you</a></li>
+        <li><a href="#flow">How pairing works</a></li>
+        <li><a href="#token">Your phone's own key</a></li>
+        <li><a href="#revoke">When access is revoked</a></li>
+        <li><a href="#sync">What gets synced</a></li>
+        <li><a href="#api">Endpoints by screen</a></li>
+        <li><a href="#mock">Mock mode</a></li>
+      </ol></nav>
+    </section>
+
+    <section id="what">
+      <span class="layer l1">Start here</span>
+      <h2>What pairing gives you</h2>
+      <div class="grid">
+        <div class="card"><span class="icon">💬</span><h3>Chat</h3><p>Ask questions about everything the desktop has seen. Answers stream in.</p></div>
+        <div class="card"><span class="icon">📓</span><h3>Journal &amp; blog</h3><p>Read, generate and edit the daily journal and blog post the desktop writes.</p></div>
+        <div class="card"><span class="icon">📊</span><h3>Insights &amp; timeline</h3><p>See where your time went today, this week or this month.</p></div>
+        <div class="card"><span class="icon">📥</span><h3>Send notes</h3><p>Things you share into 2brn also go to the desktop's knowledge base.</p></div>
+        <div class="card"><span class="icon">⏸️</span><h3>Remote control</h3><p>Pause the desktop's screen capture and edit its writing instructions.</p></div>
+      </div>
+      <div class="callout"><strong>Same Wi-Fi only</strong><p>The phone talks to the desktop directly over your local network with plain HTTP. There's no relay, and it doesn't work away from home. The desktop also has to allow LAN access, which is off by default.</p></div>
+    </section>
+
+    <section id="flow">
+      <span class="layer l2">How it works</span>
+      <h2>How pairing works</h2>
+      <figure class="diagram">
+        <svg viewBox="0 0 900 420" role="img" aria-labelledby="pr-t pr-d">
+          <title id="pr-t">Pairing sequence</title>
+          <desc id="pr-d">The desktop mints a device token and shows a QR code. The phone scans it, parses the link, calls GET status to check reachability and GET connection-info to check the token, then saves URL and token in SecureStore and opens the tabs.</desc>
+          <defs><marker id="pr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+          <rect class="n-info" x="80" y="15" width="200" height="44" rx="8"/><text class="t" x="180" y="42" text-anchor="middle">💻 Desktop (Devices screen)</text>
+          <rect class="n-ok" x="620" y="15" width="200" height="44" rx="8"/><text class="t" x="720" y="42" text-anchor="middle">📱 Phone (Pair screen)</text>
+          <path class="edge-dash" d="M180 59 L180 405"/><path class="edge-dash" d="M720 59 L720 405"/>
+
+          <rect class="n" x="40" y="80" width="280" height="40" rx="6"/><text class="ts" x="180" y="105" text-anchor="middle">1 · mint a device token, show QR</text>
+          <path class="edge" d="M180 130 L718 130" marker-end="url(#pr-a)"/>
+          <text class="tm" x="450" y="123" text-anchor="middle">twobrn://pair?u=&lt;desktop URL&gt;&amp;t=&lt;device token&gt;</text>
+          <rect class="n" x="580" y="148" width="280" height="40" rx="6"/><text class="ts" x="720" y="173" text-anchor="middle">2 · parse link (deep link, query or JSON)</text>
+          <path class="edge" d="M718 210 L182 210" marker-end="url(#pr-a)"/><text class="tm" x="450" y="203" text-anchor="middle">GET /status</text><text class="ts" x="450" y="226" text-anchor="middle">3 · can I reach you? (public)</text>
+          <path class="edge" d="M718 260 L182 260" marker-end="url(#pr-a)"/><text class="tm" x="450" y="253" text-anchor="middle">GET /connection-info  ·  Authorization: Bearer &lt;token&gt;</text><text class="ts" x="450" y="276" text-anchor="middle">4 · do you accept my token?</text>
+          <path class="edge-dash" d="M182 300 L718 300" marker-end="url(#pr-a)"/><text class="ts" x="450" y="293" text-anchor="middle">200 OK</text>
+          <rect class="n-accent" x="580" y="318" width="280" height="40" rx="6"/><text class="ts" x="720" y="343" text-anchor="middle">5 · save URL + token in SecureStore</text>
+          <rect class="n" x="580" y="368" width="280" height="34" rx="6"/><text class="ts" x="720" y="390" text-anchor="middle">6 · router.replace('/') → five tabs</text>
+        </svg>
+        <figcaption>Phone side: <code>app/pair.tsx</code> (camera QR scan or manual entry) and <code>src/connection/pairing.ts</code> (parse + validate). Friendly errors for "token rejected" (401) and "can't reach" (check Wi-Fi / LAN access).</figcaption>
+      </figure>
+    </section>
+
+    <section id="token">
+      <span class="layer l2">How it works</span>
+      <h2>Your phone's own key</h2>
+      <p class="prose">The desktop has a <strong>master token</strong> that never leaves it. It's only accepted from the desktop itself (loopback). Each phone gets its <strong>own device token</strong> when you pair, so you can cut off one phone without affecting anything else. The phone keeps its token in <code>expo-secure-store</code>, which the docs describe as backed by the Android Keystore, and sends it as <code>Authorization: Bearer …</code> on every request.</p>
+      <div class="callout"><strong>Desktop-side detail</strong><p>Minting, hashing and revoking tokens happen in the desktop repo (its <code>devices</code> table stores only a SHA-256 hash of each token). See the desktop guide's security page.</p></div>
+    </section>
+
+    <section id="revoke">
+      <span class="layer l2">How it works</span>
+      <h2>When access is revoked</h2>
+      <div class="flow">
+        <div class="step"><h4>Revoke on desktop</h4><p>Devices → Revoke deletes the token.</p></div>
+        <div class="step"><h4>Next request → 401</h4><p>Any call from the phone is now rejected.</p></div>
+        <div class="step"><h4>Self-heal</h4><p>The HTTP client fires <code>onUnauthorized</code> once.</p></div>
+        <div class="step"><h4>Unpair</h4><p>Saved URL and token are deleted. You land on "On this phone".</p></div>
+      </div>
+      <p class="muted">Code: <code>src/api/client.ts</code> (once-per-client 401 hook, also on the chat stream) → <code>ConnectionContext.unpair()</code>. The client used during pairing validation has no hook, so a failed pair attempt shows its own error instead of unpairing.</p>
+    </section>
+
+    <section id="sync">
+      <span class="layer l1">Start here</span>
+      <h2>What gets synced</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Action on the phone</th><th>Saved on phone?</th><th>Sent to desktop?</th></tr></thead>
+          <tbody>
+            <tr><td>Share into 2brn (share sheet, or Saved → "+")</td><td><span class="tag ok">yes</span></td><td><span class="tag info">yes, if paired</span> best-effort <code>POST /ingest/note</code></td></tr>
+            <tr><td>Typed note / photo / voice on "On this phone"</td><td><span class="tag ok">yes</span></td><td><span class="tag">no</span></td></tr>
+            <tr><td>Desktop activities, journal, insights</td><td><span class="tag">no</span> (viewed live)</td><td>n/a</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn"><strong>Not two-way sync (yet)</strong><p>Full two-way sync (pull desktop activities to the phone, push all phone captures, dedupe) is planned as Phase 3 B and not built. Today the companion tabs read live from the desktop. See <a href="status.html">Status</a>.</p></div>
+    </section>
+
+    <section id="api">
+      <span class="layer l3">Engineering</span>
+      <h2>Endpoints by screen</h2>
+      <p class="prose">All calls go through <code>createHttpClient</code> in <code>src/api/client.ts</code>, wrapped by TanStack Query hooks (<code>src/hooks/queries.ts</code>, <code>useMarkdownDoc.ts</code>; 30 s stale time, no retry on 4xx, one retry otherwise).</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Screen</th><th>Desktop endpoints</th></tr></thead>
+          <tbody>
+            <tr><td>Home</td><td><code>GET /status</code> (polled every 30 s), <code>GET /insights/summary?date&amp;period=day</code></td></tr>
+            <tr><td>Chat</td><td><code>POST /chat</code>, streamed via <code>expo/fetch</code>, parsed by <code>src/api/sse.ts</code> (<code>data: {"chunk"}</code> … <code>[DONE]</code>), with a buffered fallback</td></tr>
+            <tr><td>Journal</td><td><code>GET /journal/{date}</code> (404 → empty), <code>POST …/generate</code>, <code>PUT</code></td></tr>
+            <tr><td>Blog</td><td><code>GET /blog/{date}</code>, <code>POST …/generate</code>, <code>PUT</code></td></tr>
+            <tr><td>Insights</td><td><code>GET /insights/summary</code> (day / week / month)</td></tr>
+            <tr><td>Timeline</td><td><code>GET /activities?date=</code></td></tr>
+            <tr><td>Instructions</td><td><code>GET</code> / <code>POST /instructions</code>, <code>PUT</code> / <code>DELETE /instructions/{id}</code></td></tr>
+            <tr><td>Saved</td><td><code>GET /ingest/notes?limit=50</code>, <code>DELETE /ingest/notes/{id}</code></td></tr>
+            <tr><td>Settings</td><td><code>GET /settings</code>, <code>POST /settings/paused?paused=</code></td></tr>
+            <tr><td>Share</td><td><code>POST /ingest/note</code></td></tr>
+            <tr><td>Pairing</td><td><code>GET /status</code>, <code>GET /connection-info</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">The client also defines <code>getCaptures</code> and <code>overrideActivity</code>, but no screen uses them yet; only the mock does.</p>
+    </section>
+
+    <section id="mock">
+      <span class="layer l3">Engineering</span>
+      <h2>Mock mode</h2>
+      <p class="prose">Start with <code>EXPO_PUBLIC_MOCK=1</code> and the app pretends to be paired with <code>mock://desktop</code>, serving in-memory fixtures with small delays (<code>src/api/mock.ts</code>). Home shows "Demo data (mock mode)". This is handy for UI work without a running desktop. The README's "in-app dev toggle" for mock mode doesn't exist in code; only the environment variable does.</p>
+    </section>
+    <nav class="pager" aria-label="Pages"><a class="prev" href="screens.html"><span>← Previous</span>Screens, modes &amp; theming</a><a class="next" href="privacy.html"><span>Next →</span>Privacy &amp; permissions</a></nav>
+  </main>
+  <footer class="site-footer">2brn mobile guide · written against <code>main</code> on 2026-11-29 · sources: the code under <code>app/</code> and <code>src/</code>, plus <code>docs/</code>. If the code and this guide disagree, the code wins. Please update the page.</footer>
+</body>
+</html>

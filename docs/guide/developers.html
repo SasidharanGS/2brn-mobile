@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Developer guide · 2brn mobile</title>
+  <meta name="description" content="Build, test, CI, file map and gotchas.">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="index.html"><span class="mark">2b</span>2brn mobile <small>how it works</small></a>
+      <nav class="site-nav" aria-label="Guide">
+        <a href="index.html">Overview</a>
+        <a href="capture.html">Capture</a>
+        <a href="search.html">Search &amp; Ask</a>
+        <a href="screens.html">Screens</a>
+        <a href="desktop.html">Desktop link</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="developers.html" aria-current="page">Developers</a>
+        <a href="status.html">Status</a>
+      </nav>
+      <button class="theme-toggle" type="button">Theme: auto</button>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="eyebrow">For developers</div>
+      <h1>Developer guide</h1>
+      <p class="lead">Everything you need to run, test and ship the app, plus the gotchas that cost real time to discover. For full step-by-step build instructions, see <code>docs/BUILD.md</code>.</p>
+      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ol>
+        <li><a href="#stack">The stack</a></li>
+        <li><a href="#arch">Code architecture</a></li>
+        <li><a href="#run">Run it</a></li>
+        <li><a href="#quality">Tests &amp; CI</a></li>
+        <li><a href="#release">Release builds</a></li>
+        <li><a href="#files">File map</a></li>
+        <li><a href="#gotchas">Gotchas</a></li>
+      </ol></nav>
+    </section>
+
+    <section id="stack">
+      <span class="layer l2">How it works</span>
+      <h2>The stack</h2>
+      <div class="grid">
+        <div class="card"><h3>App</h3><ul><li>Expo SDK 56, React Native 0.85, React 19</li><li>expo-router (file-based routes)</li><li>TypeScript</li></ul></div>
+        <div class="card"><h3>On-device AI</h3><ul><li>react-native-executorch 0.9.0</li><li>embeddings, Llama 3.2 1B, OCR, Whisper</li></ul></div>
+        <div class="card"><h3>Data</h3><ul><li>expo-sqlite (local notes)</li><li>expo-secure-store (token + prefs)</li><li>TanStack Query (desktop API)</li></ul></div>
+        <div class="card"><h3>UI</h3><ul><li>NativeWind 4 (Tailwind for RN)</li><li>Two-skin token system</li><li>Inter variable font</li></ul></div>
+      </div>
+    </section>
+
+    <section id="arch">
+      <span class="layer l3">Engineering</span>
+      <h2>Code architecture</h2>
+      <p class="prose">The root layout builds a stack of React providers. Each one owns a piece of global state, and screens consume them through hooks.</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 900 300" role="img" aria-labelledby="pt-t pt-d">
+          <title id="pt-t">Provider tree in app/_layout.tsx</title>
+          <desc id="pt-d">Nested providers from outermost to innermost: ShareIntent, SafeArea, Theme, Query, Connection, then four lazy model providers Embeddings, OCR, STT and LLM, wrapping the expo-router Stack.</desc>
+          <rect class="n-soft" x="10" y="10" width="880" height="280" rx="14"/><text class="tz" x="28" y="34">ShareIntentProvider · expo-share-intent</text>
+          <rect class="n" x="30" y="44" width="840" height="236" rx="12"/><text class="tz" x="48" y="66">SafeAreaProvider</text>
+          <rect class="n-soft" x="50" y="76" width="800" height="194" rx="12"/><text class="tz" x="68" y="98">ThemeProvider · skin + mode</text>
+          <rect class="n" x="70" y="108" width="760" height="152" rx="12"/><text class="tz" x="88" y="130">QueryClientProvider · desktop API cache</text>
+          <rect class="n-info" x="90" y="140" width="720" height="110" rx="12"/><text class="tz" x="108" y="162">ConnectionProvider · paired? useApi()</text>
+          <rect class="n-accent" x="110" y="172" width="150" height="62" rx="8"/><text class="t" x="185" y="198" text-anchor="middle">Embeddings</text><text class="ts" x="185" y="217" text-anchor="middle">useEmbeddings()</text>
+          <rect class="n-accent" x="275" y="172" width="150" height="62" rx="8"/><text class="t" x="350" y="198" text-anchor="middle">OCR</text><text class="ts" x="350" y="217" text-anchor="middle">useOcr()</text>
+          <rect class="n-accent" x="440" y="172" width="150" height="62" rx="8"/><text class="t" x="515" y="198" text-anchor="middle">STT</text><text class="ts" x="515" y="217" text-anchor="middle">useStt()</text>
+          <rect class="n-accent" x="605" y="172" width="150" height="62" rx="8"/><text class="t" x="680" y="198" text-anchor="middle">LLM</text><text class="ts" x="680" y="217" text-anchor="middle">useLlm()</text>
+        </svg>
+        <figcaption>The four model providers are nested in that order and wrap the router <code>Stack</code>. The <code>share</code> route is presented as a modal.</figcaption>
+      </figure>
+      <div class="grid two">
+        <div class="card"><h3>Rule of thumb</h3><p>Native-only imports (executorch model constants) live in tiny files: <code>src/ml/{embeddings,llm,ocr,stt}.ts</code>. Logic lives in <strong>pure modules</strong> (<code>search.ts</code>, <code>similarity.ts</code>, <code>prompt.ts</code>, <code>enrich.ts</code>, <code>ocrText.ts</code>, <code>audioWaveform.ts</code>, <code>pairing.ts</code>, <code>sse.ts</code>), which can be unit-tested.</p></div>
+        <div class="card"><h3>Identity</h3><ul><li>Package: <code>com.twobrn.mobile</code></li><li>URL scheme: <code>twobrn://</code></li><li>Display name: 2brn</li><li>Default branch: <code>main</code></li></ul></div>
+      </div>
+    </section>
+
+    <section id="run">
+      <span class="layer l2">How it works</span>
+      <h2>Run it</h2>
+<pre><code># Node 22 (see .nvmrc), npm, not pnpm
+npm ci
+
+# UI work against fake desktop data (no phone ML needed)
+EXPO_PUBLIC_MOCK=1 npm start
+
+# Real device / emulator (on-device ML needs a dev build, not Expo Go)
+npm run android        # expo run:android, needs JDK 17 + Android SDK</code></pre>
+      <div class="callout warn"><strong>Test ML on a real phone</strong><p>The Apple-Silicon Android emulator advertises a CPU feature (SVE) it can't actually run, so executorch models crash there with <code>SIGILL</code>. Model work was verified on a OnePlus 15 (Android 16, arm64-v8a) on 2026-06-13. In a dev build, Settings → Developer opens the smoke-test screen (<code>/dev/smoke</code>), which checks each model.</p></div>
+    </section>
+
+    <section id="quality">
+      <span class="layer l2">How it works</span>
+      <h2>Tests &amp; CI</h2>
+      <div class="flow">
+        <div class="step"><h4>typecheck</h4><p><code>npm run typecheck</code>: tsc --noEmit</p></div>
+        <div class="step"><h4>lint</h4><p><code>npm run lint</code></p></div>
+        <div class="step"><h4>test</h4><p><code>npm run test:ci</code>: jest with coverage floor 30 / 25 / 25 / 30</p></div>
+        <div class="step"><h4>bundle</h4><p><code>npx expo export --platform android</code>: proves the JS bundles</p></div>
+      </div>
+      <p class="prose">CI (<code>.github/workflows/ci.yml</code>, Node 22, on every push and PR) runs exactly these four. There are 13 test files under <code>src/**/__tests__</code>, all pure logic.</p>
+      <div class="callout"><strong>Why no component tests?</strong><p>On this React 19 / RN 0.85 stack, <code>@testing-library/react-native</code>'s <code>render()</code> returns <code>{}</code> (recorded in <code>docs/DECISIONS.md</code>). So the rule is: keep logic in pure modules and test those. Test files import globals from <code>@jest/globals</code>.</p></div>
+    </section>
+
+    <section id="release">
+      <span class="layer l3">Engineering</span>
+      <h2>Release builds</h2>
+      <ul class="prose">
+        <li><strong>Native folders are generated</strong> (Continuous Native Generation): <code>android/</code> is git-ignored and rebuilt by <code>expo prebuild</code>. Native changes go through <code>app.json</code> and config plugins.</li>
+        <li><strong>Signing</strong>: <code>plugins/withReleaseSigning.js</code> patches the generated Gradle file to read git-ignored <code>credentials/keystore.properties</code>, and falls back to debug signing if it's missing. Only <code>credentials/*.example</code> is committed.</li>
+        <li><strong>Shrinking</strong>: R8 and resource shrinking are on via <code>expo-build-properties</code>. ProGuard must keep <strong>both</strong> <code>com.swmansion.rnexecutorch.**</code> and <code>org.pytorch.executorch.**</code>. Without the second, a minified release crashes at startup with <code>ClassNotFoundException: org.pytorch.executorch.Module</code>, which is invisible in debug builds.</li>
+        <li><strong>EAS profiles</strong> (<code>eas.json</code>): <code>development</code> (dev client APK), <code>preview</code> (APK), <code>production</code> (app bundle, auto-increment).</li>
+      </ul>
+    </section>
+
+    <section id="files">
+      <span class="layer l3">Engineering</span>
+      <h2>File map</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Path</th><th>Role</th></tr></thead>
+          <tbody>
+            <tr><td><code>app/_layout.tsx</code></td><td>Provider tree, <code>initExecutorch</code>, share-intent redirect, fonts</td></tr>
+            <tr><td><code>app/(tabs)/_layout.tsx</code></td><td>Paired / unpaired gate, tab bar</td></tr>
+            <tr><td><code>app/memories.tsx</code></td><td>On-device home: capture, search, Ask, list</td></tr>
+            <tr><td><code>app/share.tsx</code> · <code>app/pair.tsx</code></td><td>Share form · pairing</td></tr>
+            <tr><td><code>src/components/memories/CaptureCard.tsx</code></td><td>Text, image (OCR) and voice (STT) capture</td></tr>
+            <tr><td><code>src/ml/useSaveMemory.ts</code></td><td>The one save path: embed → insert → enrich</td></tr>
+            <tr><td><code>src/ml/useLazyModel.ts</code></td><td>Lazy model lifecycle</td></tr>
+            <tr><td><code>src/ml/*Context.tsx</code></td><td>One provider per model</td></tr>
+            <tr><td><code>src/ml/search.ts</code> · <code>similarity.ts</code></td><td>Cosine ranking</td></tr>
+            <tr><td><code>src/ml/prompt.ts</code> · <code>enrich.ts</code></td><td>Answer prompt · summary + tags</td></tr>
+            <tr><td><code>src/db/local.ts</code></td><td>SQLite schema, migration, CRUD</td></tr>
+            <tr><td><code>src/connection/ConnectionContext.tsx</code></td><td>Pairing state, SecureStore, 401 self-heal, mock switch</td></tr>
+            <tr><td><code>src/connection/pairing.ts</code></td><td>QR parse + validation</td></tr>
+            <tr><td><code>src/api/client.ts</code> · <code>sse.ts</code> · <code>mock.ts</code></td><td>Desktop HTTP client · stream parser · fixtures</td></tr>
+            <tr><td><code>src/theme/tokens.ts</code> · <code>ThemeContext.tsx</code></td><td>Theming</td></tr>
+            <tr><td><code>src/settings/prefs.ts</code></td><td>Saved preferences (auto-enrich, skin, mode)</td></tr>
+            <tr><td><code>plugins/withReleaseSigning.js</code></td><td>Release signing config plugin</td></tr>
+            <tr><td><code>docs/</code></td><td>DESIGN, DECISIONS, BUILD, PAIRING, PARITY, PHASE-0..3, ROADMAP</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="gotchas">
+      <span class="layer l3">Engineering</span>
+      <h2>Gotchas</h2>
+      <ul class="prose">
+        <li><strong>npm, not pnpm</strong>, in this repo. Node ≥ 22.</li>
+        <li><strong>JDK 17</strong> for Android builds (not 21).</li>
+        <li><code>expo prebuild --clean</code> deletes <code>expo-env.d.ts</code> and rewrites <code>tsconfig.json</code>. Restore them with <code>git checkout</code>.</li>
+        <li><code>expo export</code> passing only proves the bundle builds. Model behaviour must be checked on a physical arm64 phone.</li>
+        <li>This repo and the desktop repo (<code>SasidharanGS/2brn</code>) sit side by side; they're separate git repos.</li>
+      </ul>
+    </section>
+    <nav class="pager" aria-label="Pages"><a class="prev" href="privacy.html"><span>← Previous</span>Privacy &amp; permissions</a><a class="next" href="status.html"><span>Next →</span>Status, gaps &amp; roadmap</a></nav>
+  </main>
+  <footer class="site-footer">2brn mobile guide · written against <code>main</code> on 2026-11-29 · sources: the code under <code>app/</code> and <code>src/</code>, plus <code>docs/</code>. If the code and this guide disagree, the code wins. Please update the page.</footer>
+</body>
+</html>
