@@ -6,18 +6,21 @@ notes and runs OCR, speech-to-text, embeddings, semantic search, and a small LLM
 **desktop** install is an *optional* companion you can pair with over your home Wi‑Fi, but
 it is never required.
 
-- 🧠 **Capture** — quick notes, the Android **share sheet** ("Save to 2brn"), images
-  (text pulled out with on-device **OCR**), and **voice** notes (on-device transcription)
+- 🧠 **Capture** — quick notes, the Android **share sheet** ("Save to 2brn", for text,
+  links and images), images (text pulled out with on-device **OCR**), and **voice** notes
+  (on-device transcription)
 - 🔎 **Search** — every capture is embedded on-device and ranked by semantic similarity,
   fully offline
 - 💬 **Ask** — the on-device LLM answers questions grounded in your own captures (on-device RAG)
 - 🏷️ **Auto-enrich** *(opt-in)* — the LLM adds a one-line summary and topic tags to new captures
-- 🔗 **Companion** *(optional)* — pair a desktop over the LAN to also browse and sync its
-  journal, blog, insights, timeline, and chat
+- 🔗 **Companion** *(optional)* — pair a desktop over the LAN to also browse its journal,
+  blog, insights, timeline, and chat. While paired, each capture is also sent to the
+  desktop; if it's asleep or out of reach, the phone retries later without duplicates
 - 🎨 **Two skins** — switch between **modern** and **minimal** (a monochrome, text-first
   look), each in light or dark, from Settings
 
-Everything works with **no desktop and no network**. Nothing leaves the phone by default.
+Everything works with **no desktop and no network**. Nothing leaves the phone by default;
+only pairing with your own desktop sends captures to it, over your home network.
 
 > **New here?** Open [`docs/guide/index.html`](docs/guide/index.html) in a browser for a
 > visual, layered tour of how the app works.
@@ -37,6 +40,10 @@ Android 16, `arm64-v8a`) on 2026-06-13. The inference runtime can't run on the A
 emulator (it crashes with `SIGILL` because the emulator falsely advertises SVE), so a flagship
 Android phone is the target and the definition of done; see
 [`docs/PHASE-1.md`](docs/PHASE-1.md) / [`docs/PHASE-2.md`](docs/PHASE-2.md).
+
+Built and unit-tested since then, but **not yet checked on a phone**: the two skins (#28),
+sharing images into the app (#67), and sending captures to a paired desktop with retries
+(#66, #86).
 
 ## On-device pipeline
 
@@ -86,8 +93,9 @@ a paired daemon.
 
 ## Pairing the optional desktop companion
 
-The desktop daemon is loopback-only by default. To pair, enable an **opt-in LAN mode** on
-the desktop and scan a **QR code**; the desktop mints your phone its **own per-device token**
+The desktop daemon is loopback-only by default. To pair, turn on **Settings → Network** on
+the desktop (then restart its daemon), open **Devices → Connect a device**, and scan the
+**QR code** with the phone; the desktop mints your phone its **own per-device token**
 (the master token never leaves the desktop), and the phone stores the URL + token in the
 Android Keystore and talks to the daemon over your home Wi‑Fi. You can revoke a phone from the
 desktop at any time — the app then self-heals back to its pairing screen. Nothing leaves your
@@ -127,6 +135,8 @@ Android SDK) or a cloud `eas build -p android` (needs an Expo login).
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — decision log
 - [`docs/PAIRING.md`](docs/PAIRING.md) — connecting the optional desktop companion
 - [`docs/BUILD.md`](docs/BUILD.md) — producing an APK
+- [`docs/design-handoff/mobile/`](docs/design-handoff/mobile/) — the mobile design handoff
+  (design system + prototype)
 
 ## License
 
