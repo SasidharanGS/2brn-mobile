@@ -13,6 +13,7 @@ module.exports = [
       'coverage/*',
       'babel.config.js',
       'metro.config.js',
+      'docs/design-handoff/**',
     ],
   },
 ]
