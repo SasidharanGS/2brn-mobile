@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Capturing a memory · 2brn mobile</title>
+  <meta name="description" content="The four ways to capture, and what happens when you tap save.">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="index.html"><span class="mark">2b</span>2brn mobile <small>how it works</small></a>
+      <nav class="site-nav" aria-label="Guide">
+        <a href="index.html">Overview</a>
+        <a href="capture.html" aria-current="page">Capture</a>
+        <a href="search.html">Search &amp; Ask</a>
+        <a href="screens.html">Screens</a>
+        <a href="desktop.html">Desktop link</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="developers.html">Developers</a>
+        <a href="status.html">Status</a>
+      </nav>
+      <button class="theme-toggle" type="button">Theme: auto</button>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="eyebrow">Capture</div>
+      <h1>Capturing a memory</h1>
+      <p class="lead">There are four ways to get something into 2brn. They all end in the same place: one save step that stores the text, works out its meaning, and optionally tags it.</p>
+      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ol>
+        <li><a href="#ways">The four ways in</a></li>
+        <li><a href="#save">What "save" does</a></li>
+        <li><a href="#voice">Voice, step by step</a></li>
+        <li><a href="#ocr">Photos, step by step</a></li>
+        <li><a href="#share">The share sheet</a></li>
+        <li><a href="#models">The on-device models</a></li>
+        <li><a href="#lazy">Lazy loading</a></li>
+        <li><a href="#fail">When something fails</a></li>
+      </ol></nav>
+    </section>
+
+    <section id="ways">
+      <span class="layer l1">Start here</span>
+      <h2>The four ways in</h2>
+      <div class="grid">
+        <div class="card"><span class="icon">✍️</span><h3>Type a note</h3><p>Write in the capture box on the "On this phone" screen and tap <strong>Add to memory</strong>.</p></div>
+        <div class="card"><span class="icon">🎙️</span><h3>Speak</h3><p>Tap the mic, talk, tap again. Your words appear in the box for you to check, then you save.</p></div>
+        <div class="card"><span class="icon">🖼️</span><h3>Pick a photo</h3><p>Choose an image. Its text is read out and dropped into the box for you to review, then you save.</p></div>
+        <div class="card"><span class="icon">↗️</span><h3>Share into 2brn</h3><p>From any app, Share → 2brn. A "Save to 2brn" form opens with the text, link and title filled in.</p></div>
+      </div>
+      <div class="callout"><strong>You always review first</strong><p>Voice and photo don't save on their own. They fill the draft so you can fix mistakes before tapping save.</p></div>
+    </section>
+
+    <section id="save">
+      <span class="layer l2">How it works</span>
+      <h2>What "save" does</h2>
+      <p class="prose">Every capture path goes through one shared hook, <code>useSaveMemory</code>. Saving is quick: the slow AI tagging step runs afterwards in the background, so it never holds you up.</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 900 345" role="img" aria-labelledby="sv-t sv-d">
+          <title id="sv-t">The save pipeline</title>
+          <desc id="sv-d">Typed text, voice transcript and OCR text fill a draft. Pressing Add to memory, or saving from the share form, calls useSaveMemory, which embeds the text, inserts a row into SQLite, then optionally runs auto-enrich in the background. Shared notes are also sent to the desktop if paired.</desc>
+          <defs>
+            <marker id="sv-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+          </defs>
+          <rect class="n" x="20" y="30" width="135" height="44" rx="8"/><text class="t" x="87" y="57" text-anchor="middle">✍️ Typing</text>
+          <rect class="n" x="20" y="88" width="135" height="44" rx="8"/><text class="t" x="87" y="115" text-anchor="middle">🎙️ Whisper text</text>
+          <rect class="n" x="20" y="146" width="135" height="44" rx="8"/><text class="t" x="87" y="173" text-anchor="middle">🖼️ OCR text</text>
+          <rect class="n-soft" x="200" y="80" width="140" height="60" rx="9"/><text class="t" x="270" y="106" text-anchor="middle">Draft</text><text class="ts" x="270" y="124" text-anchor="middle">you review</text>
+          <path class="edge" d="M155 52 L198 95" marker-end="url(#sv-a)"/>
+          <path class="edge" d="M155 110 L198 110" marker-end="url(#sv-a)"/>
+          <path class="edge" d="M155 168 L198 125" marker-end="url(#sv-a)"/>
+          <rect class="n" x="20" y="240" width="135" height="56" rx="8"/><text class="t" x="87" y="264" text-anchor="middle">↗️ Share form</text><text class="ts" x="87" y="282" text-anchor="middle">share.tsx</text>
+
+          <rect class="n-accent" x="390" y="40" width="185" height="250" rx="12"/>
+          <text class="t" x="482" y="66" text-anchor="middle">useSaveMemory</text>
+          <rect class="n" x="408" y="84" width="150" height="50" rx="8"/><text class="t" x="483" y="106" text-anchor="middle">1 · embed(text)</text><text class="ts" x="483" y="123" text-anchor="middle">384 numbers</text>
+          <rect class="n" x="408" y="150" width="150" height="50" rx="8"/><text class="t" x="483" y="172" text-anchor="middle">2 · insertMemory</text><text class="ts" x="483" y="189" text-anchor="middle">row in SQLite</text>
+          <rect class="n-soft" x="408" y="216" width="150" height="54" rx="8"/><text class="t" x="483" y="238" text-anchor="middle">3 · auto-enrich</text><text class="ts" x="483" y="256" text-anchor="middle">background · opt-in</text>
+          <path class="edge" d="M483 134 L483 148" marker-end="url(#sv-a)"/>
+          <path class="edge-dash" d="M483 200 L483 214" marker-end="url(#sv-a)"/>
+          <path class="edge" d="M340 110 L388 110" marker-end="url(#sv-a)"/>
+          <text class="ts" x="364" y="100" text-anchor="middle">Add</text>
+          <path class="edge" d="M155 268 C 300 268, 300 200, 388 200" marker-end="url(#sv-a)"/>
+
+          <rect class="n" x="640" y="95" width="230" height="70" rx="10"/><text class="t" x="755" y="123" text-anchor="middle">🗄️ memories table</text><text class="ts" x="755" y="143" text-anchor="middle">text · embedding · summary · tags</text>
+          <path class="edge" d="M558 175 L638 140" marker-end="url(#sv-a)"/>
+          <path class="edge-dash" d="M558 243 C 620 243, 700 210, 730 167" marker-end="url(#sv-a)"/>
+          <text class="ts" x="742" y="200">adds summary + tags</text>
+
+          <rect class="n-info" x="640" y="250" width="230" height="56" rx="10"/><text class="t" x="755" y="274" text-anchor="middle">💻 Desktop (if paired)</text><text class="ts" x="755" y="292" text-anchor="middle">POST /ingest/note · best-effort</text>
+          <path class="edge-dash" d="M155 288 C 300 335, 560 335, 638 288" marker-end="url(#sv-a)"/>
+          <text class="ts" x="482" y="334" text-anchor="middle">share form only</text>
+        </svg>
+        <figcaption>Solid arrows always happen. Dashed arrows are optional: auto-enrich (if switched on), and desktop sync (shared notes only, when paired).</figcaption>
+      </figure>
+      <details class="deep">
+        <summary>Engineering detail: <code>src/ml/useSaveMemory.ts</code></summary>
+        <div class="body">
+          <ul>
+            <li>On mount it calls <code>preload()</code> on the embeddings model, so the model starts loading as soon as a capture screen opens.</li>
+            <li><code>embed(text)</code> runs first. If it throws, the memory is still saved with <code>embedding = null</code>. It's kept but can't be found by search (shown as "not indexed").</li>
+            <li><code>insertMemory</code> writes the row (<code>src/db/local.ts</code>).</li>
+            <li>Auto-enrich runs fire-and-forget afterwards. See <a href="search.html#enrich">auto-enrich</a>.</li>
+            <li>The <code>source</code> column records where it came from: <code>mobile</code>, <code>mobile-share</code> or <code>mobile-image</code>.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <section id="voice">
+      <span class="layer l2">How it works</span>
+      <h2>Voice, step by step</h2>
+      <div class="flow">
+        <div class="step"><h4>Tap mic</h4><p>Asks for microphone permission the first time, then starts recording.</p></div>
+        <div class="step"><h4>Record</h4><p>Audio streams in as 16 kHz, mono, 32-bit float chunks.</p></div>
+        <div class="step"><h4>Tap again</h4><p>Chunks are joined into one waveform.</p></div>
+        <div class="step"><h4>Silence check</h4><p>If nothing louder than 1% volume was heard, it stops without transcribing.</p></div>
+        <div class="step"><h4>Whisper</h4><p>The on-device model turns audio into text, which is added to the draft.</p></div>
+      </div>
+      <details class="deep">
+        <summary>Engineering detail</summary>
+        <div class="body">
+          <ul>
+            <li><code>CaptureCard.tsx</code> uses expo-audio <code>useAudioStream({ sampleRate: 16000, channels: 1, encoding: 'float32' })</code>. Each buffer is pushed into a ref.</li>
+            <li><code>src/ml/audioWaveform.ts</code>: <code>concatFloat32</code>, <code>maxAbsAmplitude</code> (silence guard <code>&lt; 0.01</code>), <code>STT_SAMPLE_RATE = 16000</code>. These are pure functions with unit tests.</li>
+            <li><code>SttContext.tsx</code> → <code>transcribe(waveform)</code> → <code>result.text.trim()</code>. Model constant <code>WHISPER_TINY_EN</code> in <code>src/ml/stt.ts</code>.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <section id="ocr">
+      <span class="layer l2">How it works</span>
+      <h2>Photos, step by step</h2>
+      <p class="prose">OCR finds each run of text in the image as a box. The tricky part is putting the boxes back into reading order. 2brn groups boxes whose vertical centres are close into one line, orders each line left to right, and joins the lines with newlines.</p>
+      <figure class="diagram narrow">
+        <svg viewBox="0 0 700 200" role="img" aria-labelledby="oc-t oc-d">
+          <title id="oc-t">OCR reading order</title>
+          <desc id="oc-d">Detected text boxes in random order are grouped into lines by vertical centre, sorted left to right, then joined into text.</desc>
+          <defs><marker id="oc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+          <text class="tz" x="20" y="22">1 · boxes found</text>
+          <rect class="n-soft" x="20" y="40" width="190" height="130" rx="8"/>
+          <rect class="n-warn" x="110" y="58" width="80" height="22" rx="3"/><text class="tm" x="150" y="73" text-anchor="middle">world</text>
+          <rect class="n-warn" x="34" y="60" width="70" height="22" rx="3"/><text class="tm" x="69" y="75" text-anchor="middle">hello</text>
+          <rect class="n-warn" x="96" y="118" width="90" height="22" rx="3"/><text class="tm" x="141" y="133" text-anchor="middle">brain</text>
+          <rect class="n-warn" x="34" y="116" width="56" height="22" rx="3"/><text class="tm" x="62" y="131" text-anchor="middle">second</text>
+          <path class="edge" d="M220 105 L268 105" marker-end="url(#oc-a)"/>
+          <text class="tz" x="275" y="22">2 · group lines, sort →</text>
+          <rect class="n-soft" x="275" y="40" width="190" height="130" rx="8"/>
+          <text class="tm" x="290" y="85">[hello] [world]</text>
+          <text class="tm" x="290" y="135">[second] [brain]</text>
+          <path class="edge" d="M475 105 L523 105" marker-end="url(#oc-a)"/>
+          <text class="tz" x="530" y="22">3 · joined text</text>
+          <rect class="n-ok" x="530" y="40" width="150" height="130" rx="8"/>
+          <text class="tm" x="548" y="95">hello world</text>
+          <text class="tm" x="548" y="120">second brain</text>
+        </svg>
+        <figcaption><code>src/ml/ocrText.ts</code> <code>joinOcrText()</code>: boxes are on the same line if their centres are within 0.5× box height.</figcaption>
+      </figure>
+      <p class="muted">The model is <code>OCR_ENGLISH</code> (an English text detector plus recognizer), wired up in <code>src/ml/OcrContext.tsx</code>.</p>
+    </section>
+
+    <section id="share">
+      <span class="layer l2">How it works</span>
+      <h2>The share sheet</h2>
+      <ol class="prose">
+        <li>The app is wrapped in a <code>ShareIntentProvider</code> (expo-share-intent). When something is shared in, <code>ShareIntentGate</code> in <code>app/_layout.tsx</code> opens <code>/share</code> as a modal.</li>
+        <li>The form fills itself in: text (or the shared URL if there's no text), source URL, and title from the page metadata.</li>
+        <li>On save it <strong>always saves on the phone first</strong>. If paired, it then also sends the note to the desktop (<code>POST /ingest/note</code>). Errors there are ignored on purpose, so a desktop that's switched off never blocks a save.</li>
+      </ol>
+      <div class="callout warn"><strong>Known gap: sharing images</strong><p><code>share.tsx</code> has code to OCR a shared image, but <code>app.json</code> registers only <code>text/*</code> with the share sheet. Sharing an image into 2brn probably isn't offered by Android. This hasn't been verified on a device. The "From image" button on the capture card works independently. Listed on <a href="status.html">Status</a>.</p></div>
+    </section>
+
+    <section id="models">
+      <span class="layer l3">Engineering</span>
+      <h2>The on-device models</h2>
+      <p class="prose">One toolkit, <a href="https://github.com/software-mansion/react-native-executorch">react-native-executorch</a> (v0.9.0), runs all four models. Each model constant lives in its own small file under <code>src/ml/</code>, so swapping a model is a one-line change.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Job</th><th>Model</th><th>Constant / file</th><th>Size</th></tr></thead>
+          <tbody>
+            <tr><td>Meaning (embeddings)</td><td>all-MiniLM-L6-v2, 384 dimensions</td><td><code>src/ml/embeddings.ts</code></td><td>~90 MB</td></tr>
+            <tr><td>Answers &amp; tagging (LLM)</td><td>Llama 3.2 1B SpinQuant</td><td><code>LLM_MODEL</code> in <code>src/ml/llm.ts</code></td><td>~1 GB</td></tr>
+            <tr><td>Read images (OCR)</td><td>English detector + recognizer</td><td><code>OCR_ENGLISH</code> in <code>src/ml/ocr.ts</code></td><td class="muted">not documented</td></tr>
+            <tr><td>Hear voice (STT)</td><td>Whisper tiny (English)</td><td><code>WHISPER_TINY_EN</code> in <code>src/ml/stt.ts</code></td><td class="muted">not documented</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout"><strong>Why Llama and not Gemma?</strong><p>The plan was Gemma, but executorch 0.9.0 ships no Gemma model. Llama 3.2 1B is the drop-in, as the comment in <code>src/ml/llm.ts</code> explains.</p></div>
+      <p class="prose">Models are <strong>downloaded on first use</strong> by executorch's resource fetcher (the library's default source is Hugging Face) and cached on the phone. After that, everything runs offline. The runtime is set up once in the root layout's mount effect (<code>initExecutorch</code>, behind a once-only guard), not at import time.</p>
+    </section>
+
+    <section id="lazy">
+      <span class="layer l3">Engineering</span>
+      <h2>Lazy loading</h2>
+      <p class="prose">A 1 GB model shouldn't load just because the app opened. <code>src/ml/useLazyModel.ts</code> keeps each model unloaded (<code>preventLoad: true</code>) until something calls <code>preload()</code> (start loading, don't wait) or <code>ensureLoaded()</code> (wait until ready).</p>
+      <figure class="diagram narrow">
+        <svg viewBox="0 0 700 150" role="img" aria-labelledby="lz-t lz-d">
+          <title id="lz-t">Lazy model lifecycle</title>
+          <desc id="lz-d">A model starts idle, moves to loading on preload or ensureLoaded, then ready; waiters resolve when ready or reject on error.</desc>
+          <defs><marker id="lz-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+          <rect class="n-soft" x="20" y="45" width="140" height="56" rx="28"/><text class="t" x="90" y="70" text-anchor="middle">Idle</text><text class="ts" x="90" y="88" text-anchor="middle">not in memory</text>
+          <rect class="n-warn" x="280" y="45" width="140" height="56" rx="28"/><text class="t" x="350" y="70" text-anchor="middle">Loading</text><text class="ts" x="350" y="88" text-anchor="middle">download / init</text>
+          <rect class="n-ok" x="540" y="45" width="140" height="56" rx="28"/><text class="t" x="610" y="70" text-anchor="middle">Ready</text><text class="ts" x="610" y="88" text-anchor="middle">waiters resolve</text>
+          <path class="edge" d="M160 73 L278 73" marker-end="url(#lz-a)"/><text class="tm" x="219" y="63" text-anchor="middle">preload()</text><text class="tm" x="219" y="95" text-anchor="middle">ensureLoaded()</text>
+          <path class="edge" d="M420 73 L538 73" marker-end="url(#lz-a)"/>
+          <text class="ts" x="350" y="130" text-anchor="middle">on error → waiters reject (the UI falls back gracefully)</text>
+        </svg>
+      </figure>
+      <p class="muted">All four model providers (<code>EmbeddingsContext</code>, <code>LlmContext</code>, <code>OcrContext</code>, <code>SttContext</code>) use it. They're nested in <code>app/_layout.tsx</code>. Embeddings get warmed when a capture screen mounts.</p>
+    </section>
+
+    <section id="fail">
+      <span class="layer l2">How it works</span>
+      <h2>When something fails</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>If this fails…</th><th>…this happens</th></tr></thead>
+          <tbody>
+            <tr><td>Embedding model</td><td>The note is still saved but marked <em>not indexed</em>, so search can't find it.</td></tr>
+            <tr><td>Auto-enrich</td><td>Nothing visible. The note just has no summary or tags.</td></tr>
+            <tr><td>OCR / Whisper</td><td>The draft stays as it was. Type it yourself.</td></tr>
+            <tr><td>Desktop unreachable (share)</td><td>Saved on the phone anyway. The desktop copy is skipped silently.</td></tr>
+            <tr><td>LLM (Ask)</td><td>The answer card says the model may still be downloading.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <nav class="pager" aria-label="Pages"><a class="prev" href="index.html"><span>← Previous</span>How 2brn mobile works</a><a class="next" href="search.html"><span>Next →</span>Search, Ask &amp; auto-enrich</a></nav>
+  </main>
+  <footer class="site-footer">2brn mobile guide · written against <code>main</code> on 2026-11-29 · sources: the code under <code>app/</code> and <code>src/</code>, plus <code>docs/</code>. If the code and this guide disagree, the code wins. Please update the page.</footer>
+</body>
+</html>

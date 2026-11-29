@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Status, gaps &amp; roadmap · 2brn mobile</title>
+  <meta name="description" content="What&#x27;s done, known gaps, doc drift and what comes next.">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="index.html"><span class="mark">2b</span>2brn mobile <small>how it works</small></a>
+      <nav class="site-nav" aria-label="Guide">
+        <a href="index.html">Overview</a>
+        <a href="capture.html">Capture</a>
+        <a href="search.html">Search &amp; Ask</a>
+        <a href="screens.html">Screens</a>
+        <a href="desktop.html">Desktop link</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="developers.html">Developers</a>
+        <a href="status.html" aria-current="page">Status</a>
+      </nav>
+      <button class="theme-toggle" type="button">Theme: auto</button>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="eyebrow">Status</div>
+      <h1>Status, gaps &amp; roadmap</h1>
+      <p class="lead">Where the app stands as of 2026-11-29: what's built and verified, the gaps found while writing this guide, docs that have drifted from the code, and what's next.</p>
+    </section>
+
+    <section>
+      <span class="layer l1">Start here</span>
+      <h2>Progress at a glance</h2>
+      <figure class="diagram">
+        <svg viewBox="0 0 900 230" role="img" aria-labelledby="rm-t rm-d">
+          <title id="rm-t">Roadmap phases</title>
+          <desc id="rm-d">Phase 0 store and search done; Phase 1 A OCR and B voice done, C notifications and D app usage deferred; Phase 2 A ask and B auto-enrich done; Phase 3 A on-device-first done, B desktop sync and C polish not built.</desc>
+          <path class="edge" d="M40 70 L860 70"/>
+          <circle class="n-ok" cx="110" cy="70" r="12"/><circle class="n-ok" cx="320" cy="70" r="12"/><circle class="n-ok" cx="530" cy="70" r="12"/><circle class="n-warn" cx="740" cy="70" r="12"/>
+          <text class="t" x="110" y="40" text-anchor="middle">Phase 0</text><text class="t" x="320" y="40" text-anchor="middle">Phase 1</text><text class="t" x="530" y="40" text-anchor="middle">Phase 2</text><text class="t" x="740" y="40" text-anchor="middle">Phase 3</text>
+          <rect class="n-ok" x="35" y="100" width="150" height="34" rx="6"/><text class="ts" x="110" y="122" text-anchor="middle">✓ store + offline search</text>
+          <rect class="n-ok" x="245" y="100" width="150" height="34" rx="6"/><text class="ts" x="320" y="122" text-anchor="middle">✓ A · OCR capture</text>
+          <rect class="n-ok" x="245" y="140" width="150" height="34" rx="6"/><text class="ts" x="320" y="162" text-anchor="middle">✓ B · voice capture</text>
+          <rect class="n-soft" x="245" y="180" width="150" height="34" rx="6"/><text class="ts" x="320" y="202" text-anchor="middle">⏸ C/D · notifs, app usage</text>
+          <rect class="n-ok" x="455" y="100" width="150" height="34" rx="6"/><text class="ts" x="530" y="122" text-anchor="middle">✓ A · Ask 2brn</text>
+          <rect class="n-ok" x="455" y="140" width="150" height="34" rx="6"/><text class="ts" x="530" y="162" text-anchor="middle">✓ B · auto-enrich</text>
+          <rect class="n-ok" x="665" y="100" width="150" height="34" rx="6"/><text class="ts" x="740" y="122" text-anchor="middle">✓ A · on-device-first</text>
+          <rect class="n-warn" x="665" y="140" width="150" height="34" rx="6"/><text class="ts" x="740" y="162" text-anchor="middle">○ B · desktop sync</text>
+          <rect class="n-soft" x="665" y="180" width="150" height="34" rx="6"/><text class="ts" x="740" y="202" text-anchor="middle">○ C · polish</text>
+        </svg>
+        <figcaption>✓ built &amp; merged · ○ not built · ⏸ deferred on purpose (needs native code and Play policy work). Plans in <code>docs/PHASE-0..3.md</code> and <code>docs/ROADMAP.md</code>.</figcaption>
+      </figure>
+      <div class="grid two">
+        <div class="card"><h3>Verified on a real phone <span class="tag ok">2026-06-13</span></h3><p>All four models (embeddings, Llama 3.2 1B, OCR, Whisper) ran on a OnePlus 15 with no crashes, and a minified, signed release APK booted clean.</p></div>
+        <div class="card"><h3>Not yet verified on a device</h3><p>The two-skin theme look was checked in a web render only. The real-device visual check is still pending (epic #28).</p></div>
+      </div>
+    </section>
+
+    <section>
+      <span class="layer l2">How it works</span>
+      <h2>Known gaps found while writing this guide</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Gap</th><th>Effect</th><th>Where</th></tr></thead>
+          <tbody>
+            <tr><td>No way back to on-device notes while paired</td><td>Paired users can't search or Ask over phone notes until they disconnect</td><td><code>app/(tabs)/*</code>, <code>app/memories.tsx</code></td></tr>
+            <tr><td>Share sheet registers only <code>text/*</code></td><td>Image sharing (which <code>share.tsx</code> handles) is probably not offered by Android. Unverified</td><td><code>app.json</code> expo-share-intent</td></tr>
+            <tr><td>Only Share syncs to the desktop</td><td>Notes, photos and voice saved on "On this phone" never reach the desktop</td><td><code>CaptureCard.tsx</code> vs <code>share.tsx</code></td></tr>
+            <tr><td>Unused client methods</td><td><code>getCaptures</code>, <code>overrideActivity</code> exist but no screen uses them</td><td><code>src/api/client.ts</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <span class="layer l3">Engineering</span>
+      <h2>Docs that have drifted from the code</h2>
+      <ul class="prose">
+        <li><code>docs/DESIGN.md</code> §4.2 says embeddings "load eagerly". They're lazy now (<code>EmbeddingsContext.tsx</code>).</li>
+        <li>README / ROADMAP / DESIGN / HANDOFF say "embedding blob". It's a JSON <code>TEXT</code> column.</li>
+        <li><code>docs/BUILD.md</code>'s ProGuard snippet shows only the rnexecutorch keep. <code>app.json</code> also keeps <code>org.pytorch.executorch.**</code> (required).</li>
+        <li>README / HANDOFF / DESIGN describe CI as typecheck + lint + test. It also enforces a coverage floor and bundles Android.</li>
+        <li>README mentions an "in-app dev toggle" for mock mode. Only the <code>EXPO_PUBLIC_MOCK</code> env var exists.</li>
+        <li><code>docs/DECISIONS.md</code> has several superseded entries (no remote, no manual theme toggle, QR panel deferred, "30 logic tests").</li>
+        <li><code>docs/PARITY.md</code> claims the timeline supports activity override. The screen is read-only.</li>
+      </ul>
+    </section>
+
+    <section>
+      <span class="layer l1">Start here</span>
+      <h2>What's next</h2>
+      <div class="grid">
+        <div class="card"><span class="icon">🔁</span><h3>Fix the paired-mode gaps</h3><p>Add an entry to "On this phone" from the tabs, sync all captures (not just shares), and register <code>image/*</code> with the share sheet.</p></div>
+        <div class="card"><span class="icon">🔗</span><h3>Phase 3 B: desktop sync</h3><p>Two-way LAN sync with dedupe. Needs a running desktop to develop against.</p></div>
+        <div class="card"><span class="icon">📝</span><h3>Reconcile docs</h3><p>Fix the drift listed above so docs, code and this guide agree.</p></div>
+        <div class="card"><span class="icon">📱</span><h3>Device check for theming</h3><p>Confirm both skins on the real phone, then close epic #28.</p></div>
+      </div>
+      <p class="muted" style="margin-top:1rem">Deliberate non-goals: continuous screen capture in the public app, cloud or desktop AI fallback, device-capability tiering, MCP plugins on mobile, editing provider secrets on the phone, iOS (for now).</p>
+    </section>
+    <nav class="pager" aria-label="Pages"><a class="prev" href="developers.html"><span>← Previous</span>Developer guide</a></nav>
+  </main>
+  <footer class="site-footer">2brn mobile guide · written against <code>main</code> on 2026-11-29 · sources: the code under <code>app/</code> and <code>src/</code>, plus <code>docs/</code>. If the code and this guide disagree, the code wins. Please update the page.</footer>
+</body>
+</html>

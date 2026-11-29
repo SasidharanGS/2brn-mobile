@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Screens, modes &amp; theming · 2brn mobile</title>
+  <meta name="description" content="The two app modes, every screen, and the two-skin theme system.">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="index.html"><span class="mark">2b</span>2brn mobile <small>how it works</small></a>
+      <nav class="site-nav" aria-label="Guide">
+        <a href="index.html">Overview</a>
+        <a href="capture.html">Capture</a>
+        <a href="search.html">Search &amp; Ask</a>
+        <a href="screens.html" aria-current="page">Screens</a>
+        <a href="desktop.html">Desktop link</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="developers.html">Developers</a>
+        <a href="status.html">Status</a>
+      </nav>
+      <button class="theme-toggle" type="button">Theme: auto</button>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="eyebrow">Screens</div>
+      <h1>Screens, modes &amp; theming</h1>
+      <p class="lead">What you see depends on one question: is the phone paired with a desktop? This page maps every screen, how the app decides where to send you, and how the two visual skins work.</p>
+      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ol>
+        <li><a href="#routing">Where does the app send me?</a></li>
+        <li><a href="#map">Screen map</a></li>
+        <li><a href="#list">Every screen</a></li>
+        <li><a href="#theme">Two skins</a></li>
+        <li><a href="#tokens">How theming is built</a></li>
+      </ol></nav>
+    </section>
+
+    <section id="routing">
+      <span class="layer l1">Start here</span>
+      <h2>Where does the app send me?</h2>
+      <figure class="diagram">
+        <svg viewBox="0 0 900 330" role="img" aria-labelledby="rt-t rt-d">
+          <title id="rt-t">Routing decision</title>
+          <desc id="rt-d">On launch the app reads the saved connection. While loading it shows Connecting. If unpaired it redirects to the On this phone screen. If paired it shows five tabs. Sharing into the app opens the share form from anywhere. Pair and Disconnect move between the two modes.</desc>
+          <defs><marker id="rt-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+          <rect class="n" x="20" y="135" width="150" height="60" rx="10"/><text class="t" x="95" y="160" text-anchor="middle">📲 App opens</text><text class="ts" x="95" y="179" text-anchor="middle">read SecureStore</text>
+          <path class="n-soft" d="M290 120 L355 165 L290 210 L225 165 Z"/><text class="t" x="290" y="162" text-anchor="middle">URL +</text><text class="t" x="290" y="178" text-anchor="middle">token?</text>
+          <path class="edge" d="M170 165 L223 165" marker-end="url(#rt-a)"/>
+          <rect class="n-ok" x="410" y="30" width="250" height="70" rx="10"/><text class="t" x="535" y="58" text-anchor="middle">📱 On this phone</text><text class="ts" x="535" y="78" text-anchor="middle">/memories · on-device home</text>
+          <rect class="n-info" x="410" y="230" width="250" height="70" rx="10"/><text class="t" x="535" y="258" text-anchor="middle">🔗 Five tabs</text><text class="ts" x="535" y="278" text-anchor="middle">Home · Chat · Journal · Insights · More</text>
+          <path class="edge" d="M320 140 C 355 80, 370 65, 408 65" marker-end="url(#rt-a)"/><text class="ts" x="350" y="80">no</text>
+          <path class="edge" d="M320 190 C 355 250, 370 265, 408 265" marker-end="url(#rt-a)"/><text class="ts" x="350" y="256">yes</text>
+          <rect class="n-soft" x="410" y="132" width="250" height="66" rx="10"/><text class="t" x="535" y="160" text-anchor="middle">🔑 Pair screen</text><text class="ts" x="535" y="180" text-anchor="middle">scan QR / enter manually</text>
+          <path class="edge-dash" d="M535 100 L535 130" marker-end="url(#rt-a)"/><text class="ts" x="545" y="120">Connect</text>
+          <path class="edge-dash" d="M535 198 L535 228" marker-end="url(#rt-a)"/><text class="ts" x="545" y="218">success</text>
+          <path class="edge-dash" d="M660 265 C 740 265, 740 65, 662 65" marker-end="url(#rt-a)"/><text class="ts" x="748" y="160">Disconnect, or</text><text class="ts" x="748" y="176">token revoked</text>
+          <rect class="n-accent" x="770" y="30" width="115" height="70" rx="10"/><text class="t" x="827" y="58" text-anchor="middle">↗️ /share</text><text class="ts" x="827" y="78" text-anchor="middle">opens from</text><text class="ts" x="827" y="92" text-anchor="middle">anywhere</text>
+        </svg>
+        <figcaption>Logic in <code>app/(tabs)/_layout.tsx</code> (the gate) and <code>src/connection/ConnectionContext.tsx</code> (state: <code>loading</code> / <code>unpaired</code> / <code>paired</code>).</figcaption>
+      </figure>
+      <div class="callout warn"><strong>Known gap</strong><p>Once paired, no screen links back to <code>/memories</code>, so your on-device notes, search and Ask 2brn can't be reached until you disconnect. Notes shared via <code>/share</code> are still saved on the phone. See <a href="status.html">Status</a>.</p></div>
+    </section>
+
+    <section id="map">
+      <span class="layer l1">Start here</span>
+      <h2>Screen map</h2>
+      <figure class="diagram">
+        <svg viewBox="0 0 900 300" role="img" aria-labelledby="sm-t sm-d">
+          <title id="sm-t">Screen map</title>
+          <desc id="sm-d">Standalone screens: On this phone, Pair, Share, Dev smoke. Paired tabs: Home, Chat, Journal, Insights, More; More opens Blog, Timeline, Saved, Instructions, Settings.</desc>
+          <rect class="zone" x="10" y="10" width="250" height="280" rx="14"/><text class="tz" x="26" y="34">works without desktop</text>
+          <rect class="n-ok" x="30" y="50" width="210" height="44" rx="8"/><text class="t" x="135" y="77" text-anchor="middle">📱 On this phone</text>
+          <rect class="n" x="30" y="106" width="210" height="44" rx="8"/><text class="t" x="135" y="133" text-anchor="middle">↗️ Share (modal)</text>
+          <rect class="n" x="30" y="162" width="210" height="44" rx="8"/><text class="t" x="135" y="189" text-anchor="middle">🔑 Pair</text>
+          <rect class="n-soft" x="30" y="218" width="210" height="44" rx="8"/><text class="t" x="135" y="245" text-anchor="middle">🧪 Dev smoke (dev only)</text>
+
+          <rect class="zone" x="280" y="10" width="610" height="280" rx="14"/><text class="tz" x="296" y="34">paired with desktop · bottom tabs</text>
+          <rect class="n-info" x="300" y="50" width="100" height="44" rx="8"/><text class="t" x="350" y="77" text-anchor="middle">Home</text>
+          <rect class="n-info" x="415" y="50" width="100" height="44" rx="8"/><text class="t" x="465" y="77" text-anchor="middle">Chat</text>
+          <rect class="n-info" x="530" y="50" width="100" height="44" rx="8"/><text class="t" x="580" y="77" text-anchor="middle">Journal</text>
+          <rect class="n-info" x="645" y="50" width="100" height="44" rx="8"/><text class="t" x="695" y="77" text-anchor="middle">Insights</text>
+          <rect class="n-info" x="760" y="50" width="110" height="44" rx="8"/><text class="t" x="815" y="77" text-anchor="middle">More</text>
+          <path class="edge" d="M815 94 L815 120"/>
+          <path class="edge" d="M352 120 L817 120"/>
+          <rect class="n" x="300" y="140" width="105" height="44" rx="8"/><text class="t" x="352" y="167" text-anchor="middle">Blog</text>
+          <rect class="n" x="415" y="140" width="105" height="44" rx="8"/><text class="t" x="467" y="167" text-anchor="middle">Timeline</text>
+          <rect class="n" x="530" y="140" width="105" height="44" rx="8"/><text class="t" x="582" y="167" text-anchor="middle">Saved</text>
+          <rect class="n" x="645" y="140" width="110" height="44" rx="8"/><text class="t" x="700" y="167" text-anchor="middle">Instructions</text>
+          <rect class="n" x="765" y="140" width="105" height="44" rx="8"/><text class="t" x="817" y="167" text-anchor="middle">Settings</text>
+          <path class="edge" d="M352 120 L352 138"/><path class="edge" d="M467 120 L467 138"/><path class="edge" d="M582 120 L582 138"/><path class="edge" d="M700 120 L700 138"/><path class="edge" d="M817 120 L817 138"/>
+          <text class="ts" x="585" y="230" text-anchor="middle">Everything in this box reads from or writes to the desktop's API.</text>
+          <text class="ts" x="585" y="250" text-anchor="middle">"Saved" lists notes stored on the desktop, not the phone's own list.</text>
+        </svg>
+      </figure>
+    </section>
+
+    <section id="list">
+      <span class="layer l2">How it works</span>
+      <h2>Every screen</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Screen</th><th>File</th><th>What it does</th><th>Data</th></tr></thead>
+          <tbody>
+            <tr><td>On this phone</td><td><code>app/memories.tsx</code></td><td>Capture card, auto-enrich switch, search, Ask 2brn, memory list with delete, "Connect" button</td><td><span class="tag ok">phone</span></td></tr>
+            <tr><td>Share</td><td><code>app/share.tsx</code></td><td>"Save to 2brn" form: title, note, URL, image preview + OCR</td><td><span class="tag ok">phone</span> <span class="tag info">+ desktop if paired</span></td></tr>
+            <tr><td>Pair</td><td><code>app/pair.tsx</code></td><td>Scan QR or type URL + token; "Skip — use 2brn on this phone"</td><td><span class="tag info">desktop</span></td></tr>
+            <tr><td>Home</td><td><code>app/(tabs)/index.tsx</code></td><td>Desktop status, captures today, today's category mix, quick actions</td><td><span class="tag info">desktop</span></td></tr>
+            <tr><td>Chat</td><td><code>app/(tabs)/chat.tsx</code></td><td>Streaming chat with the desktop's AI, "today only" and category filters, stop button</td><td><span class="tag info">desktop</span></td></tr>
+            <tr><td>Journal</td><td><code>app/(tabs)/journal.tsx</code></td><td>Read, generate or edit the desktop's journal for a date</td><td><span class="tag info">desktop</span></td></tr>
+            <tr><td>Insights</td><td><code>app/(tabs)/insights.tsx</code></td><td>Day / week / month time, focus and category breakdown</td><td><span class="tag info">desktop</span></td></tr>
+            <tr><td>More</td><td><code>app/(tabs)/more.tsx</code></td><td>"Connected to" card plus the menu below</td><td><span class="tag info">desktop</span></td></tr>
+            <tr><td>Blog</td><td><code>app/more/blog.tsx</code></td><td>Read, generate or edit the desktop's blog post for a date</td><td><span class="tag info">desktop</span></td></tr>
+            <tr><td>Timeline</td><td><code>app/more/timeline.tsx</code></td><td>The desktop's activities for a date (read-only)</td><td><span class="tag info">desktop</span></td></tr>
+            <tr><td>Saved</td><td><code>app/more/saved.tsx</code></td><td>Notes the phone has shared to the desktop; delete; "+" opens Share</td><td><span class="tag info">desktop</span></td></tr>
+            <tr><td>Instructions</td><td><code>app/more/instructions.tsx</code></td><td>Create, edit and delete the desktop's writing instructions</td><td><span class="tag info">desktop</span></td></tr>
+            <tr><td>Settings</td><td><code>app/more/settings.tsx</code></td><td>Appearance (skin + mode), Disconnect, pause desktop capture, AI providers (read-only), About</td><td><span class="tag ok">phone</span> <span class="tag info">desktop</span></td></tr>
+            <tr><td>Dev smoke</td><td><code>app/dev/smoke.tsx</code></td><td>Development builds only: checks each model actually runs on the device</td><td><span class="tag ok">phone</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">Routing uses <a href="https://docs.expo.dev/router/introduction/">expo-router</a>: each file in <code>app/</code> is a screen, and <code>(tabs)</code> is a route group with its own layout. There's no <code>app/index.tsx</code>, so <code>/</code> resolves to <code>(tabs)/index.tsx</code>, where the gate runs.</p>
+    </section>
+
+    <section id="theme">
+      <span class="layer l1">Start here</span>
+      <h2>Two skins</h2>
+      <p class="prose">Like the desktop app, the phone has two switchable looks, picked in Settings → Appearance. Each comes in light and dark (or follows the system). <strong>Switching skins changes only the appearance, never how anything works.</strong></p>
+      <div class="grid two">
+        <div class="card" style="border-top:4px solid #60a5fa">
+          <h3>Modern <span class="tag">default</span></h3>
+          <ul>
+            <li>Slate and blue, accent <code>#60a5fa</code></li>
+            <li>Rounded cards (16px), round pills</li>
+            <li>System font, coloured category chips</li>
+          </ul>
+        </div>
+        <div class="card" style="border-top:4px solid #a23c2e">
+          <h3>Minimal</h3>
+          <ul>
+            <li>Warm off-white / near-black, brick-red accent used sparingly</li>
+            <li>Square cards, 3px pills, Inter 300/400</li>
+            <li>Lowercase chrome, monochrome charts, state shown by ink intensity</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="tokens">
+      <span class="layer l3">Engineering</span>
+      <h2>How theming is built</h2>
+      <figure class="diagram">
+        <svg viewBox="0 0 900 220" role="img" aria-labelledby="th-t th-d">
+          <title id="th-t">Theming pipeline</title>
+          <desc id="th-d">Saved prefs feed ThemeContext, which picks a token set from tokens.ts and injects CSS variables through NativeWind vars on a root view; Tailwind classes and AppText read them.</desc>
+          <defs><marker id="th-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+          <rect class="n" x="15" y="70" width="150" height="70" rx="10"/><text class="t" x="90" y="98" text-anchor="middle">SecureStore</text><text class="ts" x="90" y="118" text-anchor="middle">twobrn.skin / themeMode</text>
+          <rect class="n-accent" x="200" y="55" width="170" height="100" rx="10"/><text class="t" x="285" y="85" text-anchor="middle">ThemeContext</text><text class="ts" x="285" y="105" text-anchor="middle">skin + mode,</text><text class="ts" x="285" y="122" text-anchor="middle">resolves "system"</text>
+          <rect class="n" x="200" y="170" width="170" height="40" rx="8"/><text class="tm" x="285" y="195" text-anchor="middle">tokens.ts THEME[s][m]</text>
+          <rect class="n" x="405" y="70" width="180" height="70" rx="10"/><text class="t" x="495" y="98" text-anchor="middle">NativeWind vars()</text><text class="ts" x="495" y="118" text-anchor="middle">--bg, --fg, --accent, --ink-0..4</text>
+          <rect class="n-ok" x="620" y="30" width="265" height="60" rx="10"/><text class="t" x="752" y="56" text-anchor="middle">Tailwind classes</text><text class="tm" x="752" y="76" text-anchor="middle">bg-bg text-fg border-rule bg-ink-2</text>
+          <rect class="n-ok" x="620" y="120" width="265" height="60" rx="10"/><text class="t" x="752" y="146" text-anchor="middle">AppText + useTheme()</text><text class="ts" x="752" y="166" text-anchor="middle">font, lowercase, inline colours</text>
+          <path class="edge" d="M165 105 L198 105" marker-end="url(#th-a)"/>
+          <path class="edge" d="M285 155 L285 168"/>
+          <path class="edge" d="M370 105 L403 105" marker-end="url(#th-a)"/>
+          <path class="edge" d="M585 95 L618 65" marker-end="url(#th-a)"/>
+          <path class="edge" d="M585 115 L618 145" marker-end="url(#th-a)"/>
+        </svg>
+      </figure>
+      <ul class="prose">
+        <li><code>src/theme/tokens.ts</code>: <code>THEME[skin][light|dark]</code>, holding colours plus a precomputed 5-step <code>ink</code> ramp (React Native can't evaluate CSS <code>color-mix()</code>, so the hex values are written out), radius, font and lowercase flag. <code>STATE_INK</code> maps focus states to ink levels.</li>
+        <li><code>src/theme/ThemeContext.tsx</code>: holds skin and mode, persists them, follows OS appearance, injects the active tokens as CSS variables on a root <code>&lt;View&gt;</code>, and mirrors the mode into NativeWind's <code>colorScheme</code>.</li>
+        <li><code>tailwind.config.js</code> maps semantic colour names to those variables. <code>primary</code> is an alias for <code>accent</code>.</li>
+        <li><code>src/components/AppText.tsx</code>: a themed <code>&lt;Text&gt;</code> that applies the skin's font and lowercasing (<code>preserveCase</code> keeps data such as URLs untouched).</li>
+        <li>Gotcha: a <code>var()</code>-based colour can't take Tailwind opacity modifiers (<code>bg-primary/15</code> breaks). Add alpha with 8-digit hex instead.</li>
+      </ul>
+    </section>
+    <nav class="pager" aria-label="Pages"><a class="prev" href="search.html"><span>← Previous</span>Search, Ask &amp; auto-enrich</a><a class="next" href="desktop.html"><span>Next →</span>Pairing with the desktop</a></nav>
+  </main>
+  <footer class="site-footer">2brn mobile guide · written against <code>main</code> on 2026-11-29 · sources: the code under <code>app/</code> and <code>src/</code>, plus <code>docs/</code>. If the code and this guide disagree, the code wins. Please update the page.</footer>
+</body>
+</html>

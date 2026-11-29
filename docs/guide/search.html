@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Search, Ask &amp; auto-enrich · 2brn mobile</title>
+  <meta name="description" content="How meaning-based search, grounded answers and auto-enrich work on the phone.">
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <a class="brand" href="index.html"><span class="mark">2b</span>2brn mobile <small>how it works</small></a>
+      <nav class="site-nav" aria-label="Guide">
+        <a href="index.html">Overview</a>
+        <a href="capture.html">Capture</a>
+        <a href="search.html" aria-current="page">Search &amp; Ask</a>
+        <a href="screens.html">Screens</a>
+        <a href="desktop.html">Desktop link</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="developers.html">Developers</a>
+        <a href="status.html">Status</a>
+      </nav>
+      <button class="theme-toggle" type="button">Theme: auto</button>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="eyebrow">Recall</div>
+      <h1>Search, Ask &amp; auto-enrich</h1>
+      <p class="lead">Ordinary search matches words. 2brn matches <em>meaning</em>, so "trip to the mountains" finds the note that says "hiking in the Alps". On top of that, a small on-device AI can answer questions using only your notes.</p>
+      <nav class="toc" aria-label="On this page"><strong>On this page</strong><ol>
+        <li><a href="#meaning">Search by meaning</a></li>
+        <li><a href="#rank">How ranking works</a></li>
+        <li><a href="#ask">Ask 2brn</a></li>
+        <li><a href="#prompt">The answer prompt</a></li>
+        <li><a href="#enrich">Auto-enrich</a></li>
+        <li><a href="#db">The database</a></li>
+      </ol></nav>
+    </section>
+
+    <section id="meaning">
+      <span class="layer l1">Start here</span>
+      <h2>Search by meaning</h2>
+      <p class="prose">When you save a note, a model turns it into a list of 384 numbers called an <strong>embedding</strong>. Think of it as coordinates on a huge map of ideas: notes about similar things end up close together. When you search, your query is turned into coordinates too, and 2brn shows the notes closest to it.</p>
+      <figure class="diagram narrow">
+        <svg viewBox="0 0 700 300" role="img" aria-labelledby="mp-t mp-d">
+          <title id="mp-t">A map of meaning</title>
+          <desc id="mp-d">Notes about travel cluster together, notes about work cluster elsewhere. A search query lands near the travel cluster, so travel notes rank highest.</desc>
+          <rect class="n-soft" x="10" y="10" width="680" height="280" rx="12"/>
+          <text class="tz" x="28" y="34">meaning space (simplified to 2-D)</text>
+          <circle class="n-ok" cx="170" cy="120" r="70"/>
+          <text class="ts" x="170" y="62" text-anchor="middle">travel</text>
+          <circle class="n" cx="140" cy="110" r="7"/><text class="ts" x="152" y="106">hiking in the Alps</text>
+          <circle class="n" cx="185" cy="150" r="7"/><text class="ts" x="197" y="154">train to Zurich</text>
+          <circle class="n" cx="120" cy="150" r="7"/>
+          <circle class="n-info" cx="520" cy="190" r="70"/>
+          <text class="ts" x="520" y="132" text-anchor="middle">work</text>
+          <circle class="n" cx="500" cy="180" r="7"/><text class="ts" x="512" y="176">sprint planning</text>
+          <circle class="n" cx="545" cy="215" r="7"/><text class="ts" x="557" y="219">1:1 notes</text>
+          <circle class="n-accent" cx="90" cy="240" r="9"/>
+          <text class="ta" x="60" y="272">your search: "mountain trip"</text>
+          <path class="edge-accent" d="M94 232 L137 117"/>
+          <path class="edge-accent" d="M97 234 L180 156"/>
+          <path class="edge-dash" d="M99 240 L493 183"/>
+          <text class="ts" x="330" y="236" text-anchor="middle">far away = low match</text>
+        </svg>
+        <figcaption>The real space has 384 dimensions, not 2, but the idea is the same: close together means similar meaning.</figcaption>
+      </figure>
+    </section>
+
+    <section id="rank">
+      <span class="layer l2">How it works</span>
+      <h2>How ranking works</h2>
+      <div class="flow">
+        <div class="step"><h4>Embed the query</h4><p>Your search text becomes 384 numbers.</p></div>
+        <div class="step"><h4>Compare with every note</h4><p>Cosine similarity: how closely two arrows point the same way.</p></div>
+        <div class="step"><h4>Sort</h4><p>Highest similarity first. Notes without an embedding are skipped.</p></div>
+        <div class="step"><h4>Top 25</h4><p>Shown with a "% match" badge.</p></div>
+      </div>
+      <details class="deep">
+        <summary>Engineering detail: <code>src/ml/search.ts</code> and <code>similarity.ts</code></summary>
+        <div class="body">
+          <ul>
+            <li><code>rankBySimilarity(items, vec, limit = 25)</code> skips rows whose embedding is <code>null</code> or the wrong length, scores the rest with cosine similarity, sorts descending and slices.</li>
+            <li><code>cosineSimilarity</code> returns 0 for an all-zero vector and throws on mismatched lengths.</li>
+            <li>It's a <strong>brute-force check in JavaScript</strong> over every note loaded by <code>getAllMemories()</code>. That's fine for a personal notebook. A vector index would only be needed for very large collections.</li>
+            <li>Search ranks the list as it was last loaded. The list reloads after any save or delete.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <section id="ask">
+      <span class="layer l1">Start here</span>
+      <h2>Ask 2brn</h2>
+      <p class="prose">Once a search returns results, an <strong>✨ Ask 2brn about this</strong> button appears. The on-device language model reads your top 4 matching notes and writes a short answer based only on them. If the notes don't contain the answer, it's told to say so rather than guess.</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 900 220" role="img" aria-labelledby="ak-t ak-d">
+          <title id="ak-t">Ask 2brn flow</title>
+          <desc id="ak-d">Question, then semantic search, then top 4 notes, then a grounded prompt to Llama 3.2 1B on the phone, then an answer card saying it was answered on-device.</desc>
+          <defs><marker id="ak-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+          <rect class="n" x="15" y="70" width="140" height="70" rx="10"/><text class="t" x="85" y="100" text-anchor="middle">❓ Your question</text><text class="ts" x="85" y="120" text-anchor="middle">in the search box</text>
+          <rect class="n" x="190" y="70" width="140" height="70" rx="10"/><text class="t" x="260" y="100" text-anchor="middle">🔎 Search</text><text class="ts" x="260" y="120" text-anchor="middle">by meaning</text>
+          <rect class="n-soft" x="365" y="55" width="150" height="100" rx="10"/><text class="t" x="440" y="82" text-anchor="middle">Top 4 notes</text>
+          <rect class="n" x="385" y="94" width="110" height="10" rx="3"/><rect class="n" x="385" y="110" width="110" height="10" rx="3"/><rect class="n" x="385" y="126" width="110" height="10" rx="3"/><rect class="n" x="385" y="142" width="110" height="6" rx="3"/>
+          <rect class="n-accent" x="550" y="60" width="160" height="90" rx="10"/><text class="t" x="630" y="90" text-anchor="middle">🦙 Llama 3.2 1B</text><text class="ts" x="630" y="110" text-anchor="middle">on the phone</text><text class="ts" x="630" y="128" text-anchor="middle">"answer only from notes"</text>
+          <rect class="n-ok" x="745" y="70" width="140" height="70" rx="10"/><text class="t" x="815" y="100" text-anchor="middle">💬 Answer card</text><text class="ts" x="815" y="120" text-anchor="middle">"answered on-device"</text>
+          <path class="edge" d="M155 105 L188 105" marker-end="url(#ak-a)"/>
+          <path class="edge" d="M330 105 L363 105" marker-end="url(#ak-a)"/>
+          <path class="edge" d="M515 105 L548 105" marker-end="url(#ak-a)"/>
+          <path class="edge" d="M710 105 L743 105" marker-end="url(#ak-a)"/>
+          <text class="ts" x="450" y="195" text-anchor="middle">No network is used. The first answer may wait for the ~1 GB model to download and load (progress is shown).</text>
+        </svg>
+      </figure>
+      <div class="callout"><strong>Not the same as the paired "Chat" tab</strong><p><em>Ask 2brn</em> runs on the phone over your phone notes. The <em>Chat</em> tab you get after pairing sends questions to the <strong>desktop's</strong> AI over its own data. They're two separate features.</p></div>
+    </section>
+
+    <section id="prompt">
+      <span class="layer l3">Engineering</span>
+      <h2>The answer prompt</h2>
+      <p class="prose"><code>buildAnswerMessages()</code> in <code>src/ml/prompt.ts</code> builds a two-message conversation, sent with executorch's stateless <code>generate()</code>. Each question is answered fresh, with no multi-turn memory, on purpose.</p>
+<pre><code>system: You are 2brn, the user's personal second brain. Answer the question
+        using ONLY the notes provided below. If the notes don't contain the
+        answer, say you don't have a note about that — never make things up.
+        Be concise and direct, and write in the second person ("you").
+user:   Notes:
+        [Note 1: &lt;title&gt;]
+        &lt;text&gt;
+        …
+
+        Question: &lt;your question&gt;</code></pre>
+      <p class="muted">The system prompt is quoted from <code>src/ml/prompt.ts</code>. If no notes match, the notes block says "(no matching notes found)". The number of notes used is <code>ANSWER_CONTEXT_SIZE = 4</code> in <code>src/ml/llm.ts</code>.</p>
+    </section>
+
+    <section id="enrich">
+      <span class="layer l2">How it works</span>
+      <h2>Auto-enrich <span class="tag">off by default</span></h2>
+      <p class="prose">Flip <strong>Auto-enrich with AI</strong> on the "On this phone" screen and, after each save, the on-device LLM writes a one-line summary and 3–5 tags for the note in the background. They appear on the memory card (summary in italics, <code>#tag</code> chips).</p>
+      <div class="grid two">
+        <div class="card">
+          <h3>What the model is asked for</h3>
+<pre><code>SUMMARY: one line
+TAGS: tag-one, tag-two, tag-three</code></pre>
+        </div>
+        <div class="card">
+          <h3>How the reply is cleaned</h3>
+          <ul>
+            <li>Labels matched regardless of case.</li>
+            <li><code>#</code> stripped, tags lowercased and de-duplicated, max 5.</li>
+            <li>No <code>SUMMARY:</code> line? The first line is used.</li>
+            <li>Any error → the note just stays un-enriched.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="muted">Code: <code>src/ml/enrich.ts</code> (prompt plus <code>parseEnrichment</code>), <code>src/ml/useAutoEnrich.ts</code>. The setting is stored as <code>twobrn.autoEnrich</code> in <code>src/settings/prefs.ts</code>.</p>
+    </section>
+
+    <section id="db">
+      <span class="layer l3">Engineering</span>
+      <h2>The database</h2>
+      <p class="prose">One SQLite file, <code>twobrn.db</code> (expo-sqlite, WAL mode), with one table. Defined in <code>src/db/local.ts</code>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Column</th><th>Type</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>id</code></td><td>INTEGER PK</td><td>auto-increment</td></tr>
+            <tr><td><code>text</code></td><td>TEXT, required</td><td>the memory itself</td></tr>
+            <tr><td><code>title</code></td><td>TEXT</td><td>optional (e.g. a shared page title)</td></tr>
+            <tr><td><code>source</code></td><td>TEXT, default <code>mobile</code></td><td><code>mobile</code> / <code>mobile-share</code> / <code>mobile-image</code></td></tr>
+            <tr><td><code>source_url</code></td><td>TEXT</td><td>link it came from</td></tr>
+            <tr><td><code>created_at</code></td><td>TEXT, required</td><td>ISO timestamp, UTC</td></tr>
+            <tr><td><code>embedding</code></td><td>TEXT</td><td>384 numbers <strong>stored as a JSON string</strong>; <code>null</code> = not indexed</td></tr>
+            <tr><td><code>summary</code></td><td>TEXT</td><td>auto-enrich summary (added by migration)</td></tr>
+            <tr><td><code>tags</code></td><td>TEXT</td><td>auto-enrich tags as JSON (added by migration)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">Functions: <code>insertMemory</code>, <code>getAllMemories</code> (newest first), <code>countMemories</code>, <code>deleteMemory</code>, <code>updateMemoryEnrichment</code>. Some docs still say "embedding blob". It's a JSON text column.</p>
+    </section>
+    <nav class="pager" aria-label="Pages"><a class="prev" href="capture.html"><span>← Previous</span>Capturing a memory</a><a class="next" href="screens.html"><span>Next →</span>Screens, modes &amp; theming</a></nav>
+  </main>
+  <footer class="site-footer">2brn mobile guide · written against <code>main</code> on 2026-11-29 · sources: the code under <code>app/</code> and <code>src/</code>, plus <code>docs/</code>. If the code and this guide disagree, the code wins. Please update the page.</footer>
+</body>
+</html>

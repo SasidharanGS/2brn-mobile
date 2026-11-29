@@ -19,6 +19,9 @@ it is never required.
 
 Everything works with **no desktop and no network**. Nothing leaves the phone by default.
 
+> **New here?** Open [`docs/guide/index.html`](docs/guide/index.html) in a browser for a
+> visual, layered tour of how the app works.
+
 > **Why on-device instead of mirroring the desktop?** Android forbids always-on background
 > screen capture (Play policy + battery/OS limits), so the phone can't replicate the
 > desktop's capture engine. Rather than be a thin remote control, the phone runs its *own*
@@ -115,6 +118,8 @@ Android SDK) or a cloud `eas build -p android` (needs an Expo login).
 
 ## Documentation
 
+- [`docs/guide/index.html`](docs/guide/index.html): **start here.** A visual, layered tour of
+  how the app works (open it in a browser)
 - [`docs/DESIGN.md`](docs/DESIGN.md) — architecture & design (on-device-first)
 - [`docs/PARITY.md`](docs/PARITY.md) — desktop ↔ mobile parity + the on-device strategy
 - [`docs/ROADMAP.md`](docs/ROADMAP.md) — phased progress
