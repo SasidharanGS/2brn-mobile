@@ -144,7 +144,9 @@ the merged release manifest after `expo prebuild`.
 
 **Cleartext traffic is intentionally permitted.** The optional desktop companion is reached
 over plain **HTTP on the LAN** (`http://<lan-ip>:7842`), so a blanket cleartext block would
-break pairing. Mitigations: LAN access is **opt-in / off by default** and gated by a bearer
+break pairing. It's switched on by `usesCleartextTraffic` in the `expo-build-properties`
+block of `app.json`; without it only the debug build (whose debug manifest allows
+cleartext) can pair, and a release build can't. Mitigations: LAN access is **opt-in / off by default** and gated by a bearer
 token, and the *on-device* features need no network at all. Future hardening (self-signed TLS
 + pinning, or a relay) is tracked in [`DESIGN.md`](./DESIGN.md).
 
